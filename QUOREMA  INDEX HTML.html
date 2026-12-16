@@ -1,0 +1,3015 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#121613">
+<meta name="description" content="QUOREMA transforme les flux d’actualité en intelligence médiatique exploitable.">
+<title>QUOREMA — See Beyond the News</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+
+<style>
+:root{
+  --bone:#fafffa;
+  --paper:#f3f7f2;
+  --ink:#121613;
+  --slate:#232924;
+  --gray:#516254;
+  --sage:#c8d2c8;
+  --green:#2bee4b;
+  --moss:#93b799;
+  --blue:#315bd6;
+  --amber:#d48b14;
+  --red:#c94343;
+  --line:rgba(18,22,19,.14);
+  --line-dark:rgba(250,255,250,.14);
+  --serif:"Instrument Serif",Georgia,serif;
+  --sans:"Inter",Arial,sans-serif;
+  --max:1480px;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --shadow:0 30px 100px rgba(18,22,19,.14);
+  --green-shadow:1px 8px 26px rgba(16,94,29,.34);
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:95px;background:var(--bone)}
+body{
+  margin:0;
+  min-width:320px;
+  overflow-x:hidden;
+  background:var(--bone);
+  color:var(--ink);
+  font-family:var(--sans);
+  -webkit-font-smoothing:antialiased;
+}
+body.locked{overflow:hidden}
+button,input,select,textarea{font:inherit}
+button{color:inherit}
+button,a{-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:3px solid rgba(43,238,75,.58);
+  outline-offset:3px;
+}
+button:disabled{cursor:not-allowed;opacity:.52}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+svg{display:block}
+::selection{background:var(--green);color:var(--ink)}
+.hidden{display:none!important}
+.wrap{width:min(var(--max),calc(100% - 40px));margin-inline:auto}
+
+.noise{
+  position:fixed;
+  inset:0;
+  z-index:900;
+  pointer-events:none;
+  opacity:.105;
+  mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 170 170' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.45'/%3E%3C/svg%3E");
+}
+
+.cursor-orb{
+  position:fixed;
+  left:0;
+  top:0;
+  z-index:899;
+  width:260px;
+  height:260px;
+  border-radius:50%;
+  pointer-events:none;
+  opacity:0;
+  transform:translate3d(-50%,-50%,0);
+  background:radial-gradient(circle,rgba(43,238,75,.14),rgba(43,238,75,.045) 38%,transparent 70%);
+  transition:opacity .3s;
+}
+
+.route-progress{
+  position:fixed;
+  z-index:1200;
+  top:0;
+  left:0;
+  width:0;
+  height:3px;
+  opacity:0;
+  background:var(--green);
+  box-shadow:0 0 20px var(--green);
+  pointer-events:none;
+}
+.route-progress.running{opacity:1;animation:progressRun .65s var(--ease) forwards}
+
+.route-wipe{
+  position:fixed;
+  z-index:1150;
+  inset:0;
+  pointer-events:none;
+  transform:translateY(101%);
+  background:var(--ink);
+}
+.route-wipe:after{
+  content:"Q";
+  position:absolute;
+  left:50%;
+  top:50%;
+  color:var(--green);
+  font:italic 78px/1 var(--serif);
+  transform:translate(-50%,-50%);
+}
+
+.live-dot{
+  width:8px;
+  height:8px;
+  display:inline-block;
+  flex:0 0 auto;
+  border-radius:50%;
+  background:var(--green);
+  box-shadow:0 0 16px var(--green);
+  animation:pulse 1.8s ease-in-out infinite;
+}
+
+.btn{
+  position:relative;
+  min-height:46px;
+  padding:0 20px;
+  border:0;
+  border-radius:7px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  overflow:hidden;
+  cursor:pointer;
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  transition:transform .25s var(--ease),box-shadow .25s,border-color .25s,background-color .25s;
+}
+.btn:before{
+  content:"";
+  position:absolute;
+  inset:0;
+  opacity:0;
+  transform:translateX(-100%);
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.4),transparent);
+  transition:opacity .2s;
+}
+.btn:hover{transform:translateY(-3px)}
+.btn:hover:before{opacity:1;animation:buttonSweep .75s ease}
+.btn.primary{background:var(--green);color:var(--ink);box-shadow:var(--green-shadow)}
+.btn.dark{background:var(--ink);color:var(--bone)}
+.btn.ghost{border:1px solid var(--line);background:rgba(250,255,250,.7)}
+.btn.ghost:hover{border-color:var(--ink);background:#fff}
+.btn.light{border:1px solid var(--line-dark);background:rgba(250,255,250,.06);color:var(--bone)}
+.btn.light:hover{border-color:var(--green)}
+.btn.small{min-height:36px;padding:0 13px;font-size:9px}
+
+.icon-btn{
+  width:44px;
+  height:44px;
+  border:1px solid var(--line);
+  border-radius:9px;
+  background:#fff;
+  display:grid;
+  place-items:center;
+  cursor:pointer;
+  transition:.25s var(--ease);
+}
+.icon-btn:hover{transform:translateY(-2px) rotate(-2deg);border-color:var(--ink)}
+.icon-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+.icon-btn.spinning svg{animation:spin .75s linear infinite}
+
+.announcement{
+  height:36px;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  background:var(--ink);
+  color:var(--bone);
+  border-bottom:1px solid var(--line-dark);
+}
+.marquee{
+  width:max-content;
+  display:flex;
+  align-items:center;
+  gap:32px;
+  white-space:nowrap;
+  animation:marquee 30s linear infinite;
+}
+.marquee span{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  font-size:9px;
+  font-weight:900;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+}
+
+.nav{
+  position:sticky;
+  top:0;
+  z-index:100;
+  border-bottom:1px solid var(--line);
+  background:rgba(250,255,250,.82);
+  backdrop-filter:blur(20px);
+  transition:background-color .25s,box-shadow .25s;
+}
+.nav.scrolled{background:rgba(250,255,250,.95);box-shadow:0 15px 45px rgba(18,22,19,.075)}
+.nav-inner{height:78px;display:flex;align-items:center;gap:28px}
+
+.brand{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  flex:0 0 auto;
+}
+.logo-mark{
+  width:43px;
+  height:43px;
+  position:relative;
+  overflow:hidden;
+  border-radius:13px;
+  display:grid;
+  place-items:center;
+  background:var(--ink);
+  box-shadow:0 13px 30px rgba(18,22,19,.18);
+}
+.logo-mark:before{
+  content:"";
+  position:absolute;
+  width:75px;
+  height:75px;
+  right:-34px;
+  bottom:-36px;
+  border-radius:50%;
+  background:var(--green);
+  filter:blur(9px);
+  opacity:.74;
+}
+.logo-mark:after{
+  content:"";
+  position:absolute;
+  inset:-50%;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.26),transparent);
+  transform:translateX(-70%) rotate(20deg);
+  animation:logoLight 5s ease-in-out infinite;
+}
+.logo-mark span{
+  position:relative;
+  z-index:2;
+  color:#fff;
+  font:italic 27px/1 var(--serif);
+}
+.wordmark{
+  font-size:16px;
+  line-height:1;
+  font-weight:900;
+  letter-spacing:.13em;
+}
+.wordmark small{
+  display:block;
+  margin-top:5px;
+  color:var(--gray);
+  font-size:7px;
+  font-weight:800;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+}
+
+.nav-links{display:flex;align-items:center;gap:22px;margin-left:auto}
+.nav-link{
+  position:relative;
+  border:0;
+  background:none;
+  padding:8px 0;
+  cursor:pointer;
+  color:var(--gray);
+  font-size:9px;
+  font-weight:900;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+}
+.nav-link:after{
+  content:"";
+  position:absolute;
+  left:0;
+  right:100%;
+  bottom:1px;
+  height:2px;
+  background:var(--green);
+  transition:right .28s var(--ease);
+}
+.nav-link:hover{color:var(--ink)}
+.nav-link:hover:after{right:0}
+.nav-actions{display:flex;align-items:center;gap:8px}
+.menu-button{
+  width:46px;
+  height:46px;
+  border:1px solid var(--line);
+  border-radius:8px;
+  display:grid;
+  place-items:center;
+  background:rgba(250,255,250,.7);
+  cursor:pointer;
+}
+.menu-lines,.menu-lines:before,.menu-lines:after{
+  width:18px;
+  height:2px;
+  display:block;
+  content:"";
+  background:var(--ink);
+  transition:.25s;
+}
+.menu-lines:before{transform:translateY(-6px)}
+.menu-lines:after{transform:translateY(4px)}
+
+.user-button{
+  min-height:46px;
+  padding:0 13px;
+  border:1px solid var(--line);
+  border-radius:7px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  background:rgba(250,255,250,.75);
+  cursor:pointer;
+  font-size:9px;
+  font-weight:900;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  transition:.25s var(--ease);
+}
+.user-button:hover{transform:translateY(-2px);border-color:var(--ink)}
+.user-avatar{
+  width:26px;
+  height:26px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  background:var(--ink);
+  color:var(--green);
+  font-size:10px;
+}
+
+.menu-overlay{
+  position:fixed;
+  inset:0;
+  z-index:800;
+  visibility:hidden;
+  opacity:0;
+  pointer-events:none;
+  overflow:auto;
+  background:var(--ink);
+  color:var(--bone);
+  transition:opacity .28s,visibility 0s linear .35s;
+}
+.menu-overlay.open{visibility:visible;opacity:1;pointer-events:auto;transition-delay:0s}
+.menu-grid{min-height:100%;display:grid;grid-template-columns:1.03fr .97fr}
+.menu-main{
+  padding:34px min(5vw,72px);
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:42px;
+  border-right:1px solid var(--line-dark);
+}
+.menu-top{display:flex;align-items:center;justify-content:space-between}
+.close-button{
+  position:relative;
+  width:46px;
+  height:46px;
+  border:1px solid var(--line-dark);
+  border-radius:9px;
+  background:transparent;
+  cursor:pointer;
+}
+.close-button:before,.close-button:after{
+  content:"";
+  position:absolute;
+  width:19px;
+  height:2px;
+  left:13px;
+  top:21px;
+  background:currentColor;
+}
+.close-button:before{transform:rotate(45deg)}
+.close-button:after{transform:rotate(-45deg)}
+.menu-links{display:grid;gap:5px}
+.menu-route{
+  border:0;
+  background:none;
+  color:inherit;
+  padding:0;
+  display:flex;
+  align-items:baseline;
+  gap:18px;
+  cursor:pointer;
+  text-align:left;
+  font:400 clamp(42px,6.5vw,96px)/.88 var(--serif);
+  letter-spacing:-.06em;
+  opacity:0;
+  transform:translateY(30px);
+}
+.menu-route span{
+  color:var(--green);
+  font:900 9px/1 var(--sans);
+  letter-spacing:.14em;
+}
+.menu-route:hover{color:var(--green)}
+.menu-overlay.open .menu-route{animation:menuIn .55s var(--ease) forwards}
+.menu-overlay.open .menu-route:nth-child(2){animation-delay:.05s}
+.menu-overlay.open .menu-route:nth-child(3){animation-delay:.1s}
+.menu-overlay.open .menu-route:nth-child(4){animation-delay:.15s}
+.menu-overlay.open .menu-route:nth-child(5){animation-delay:.2s}
+.menu-overlay.open .menu-route:nth-child(6){animation-delay:.25s}
+
+.menu-meta{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:25px;
+  color:var(--sage);
+  font-size:12px;
+  line-height:1.65;
+}
+.menu-meta b{
+  display:block;
+  margin-bottom:7px;
+  color:var(--bone);
+  font-size:9px;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+}
+.menu-visual{
+  position:relative;
+  padding:50px;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+}
+.menu-visual:before{
+  content:"";
+  position:absolute;
+  width:min(70vw,760px);
+  aspect-ratio:1;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(43,238,75,.3),rgba(43,238,75,.075) 42%,transparent 68%);
+  animation:breathe 5s ease-in-out infinite;
+}
+.menu-card{
+  position:relative;
+  width:min(500px,100%);
+  padding:29px;
+  border:1px solid var(--line-dark);
+  border-radius:29px;
+  background:linear-gradient(145deg,rgba(250,255,250,.1),rgba(250,255,250,.025));
+  backdrop-filter:blur(18px);
+  box-shadow:0 45px 130px rgba(0,0,0,.28);
+}
+.menu-card h2{
+  margin:0 0 17px;
+  font:400 clamp(38px,4.5vw,66px)/.93 var(--serif);
+  letter-spacing:-.05em;
+}
+.menu-card p{margin:0 0 23px;color:var(--sage);font-size:13px;line-height:1.65}
+
+.hero{
+  position:relative;
+  min-height:calc(100svh - 114px);
+  overflow:hidden;
+}
+.hero-grid{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  opacity:.72;
+  background:
+    radial-gradient(circle at 77% 25%,rgba(43,238,75,.2),transparent 28%),
+    linear-gradient(90deg,rgba(18,22,19,.05) 1px,transparent 1px),
+    linear-gradient(0deg,rgba(18,22,19,.05) 1px,transparent 1px);
+  background-size:auto,72px 72px,72px 72px;
+  mask-image:linear-gradient(#000 0 78%,transparent);
+}
+.hero-inner{
+  position:relative;
+  min-height:calc(100svh - 114px);
+  padding:48px 0 64px;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(470px,.97fr);
+  align-items:center;
+  gap:25px;
+}
+.eyebrow{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  margin-bottom:25px;
+  color:var(--gray);
+  font-size:9px;
+  font-weight:900;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+}
+.hero-title{
+  margin:0;
+  max-width:900px;
+  font:400 clamp(70px,10.6vw,168px)/.81 var(--serif);
+  letter-spacing:-.078em;
+}
+.hero-title em{color:var(--gray);font-weight:400}
+.hero-copy{
+  max-width:650px;
+  margin:27px 0 0;
+  color:var(--gray);
+  font-size:16px;
+  line-height:1.7;
+}
+.hero-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:28px}
+.hero-proof{
+  display:flex;
+  flex-wrap:wrap;
+  gap:15px;
+  margin-top:20px;
+  color:var(--gray);
+  font-size:10px;
+  font-weight:700;
+}
+.hero-proof span{display:flex;align-items:center;gap:7px}
+.hero-proof i{width:6px;height:6px;border-radius:50%;background:var(--green)}
+.hero-stats{max-width:680px;margin-top:28px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.hero-stat{
+  padding:13px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:rgba(250,255,250,.67);
+  backdrop-filter:blur(10px);
+}
+.hero-stat strong{display:block;font:400 32px/1 var(--serif);letter-spacing:-.04em}
+.hero-stat span{
+  display:block;
+  margin-top:6px;
+  color:var(--gray);
+  font-size:7px;
+  font-weight:900;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+}
+
+.hero-scene{
+  position:relative;
+  min-height:610px;
+  perspective:1500px;
+  isolation:isolate;
+}
+.scene-aura{
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:680px;
+  height:680px;
+  border-radius:50%;
+  transform:translate(-50%,-50%);
+  background:radial-gradient(circle,rgba(43,238,75,.19),rgba(43,238,75,.055) 45%,transparent 70%);
+  filter:blur(3px);
+  animation:breathe 5s ease-in-out infinite;
+}
+.orbit{
+  position:absolute;
+  left:50%;
+  top:50%;
+  border-radius:50%;
+  transform:translate(-50%,-50%);
+  pointer-events:none;
+}
+.orbit.one{width:690px;height:690px;border:1px solid rgba(43,238,75,.28);animation:orbit 42s linear infinite}
+.orbit.two{width:530px;height:530px;border:1px dashed rgba(18,22,19,.16);animation:orbit 65s linear infinite reverse}
+.orbit.three{width:395px;height:395px;border:1px solid rgba(43,238,75,.2);animation:orbit 28s linear infinite}
+.orbit.one:before,.orbit.two:before,.orbit.three:before{
+  content:"";
+  position:absolute;
+  left:50%;
+  top:-5px;
+  width:10px;
+  height:10px;
+  border-radius:50%;
+  background:var(--green);
+  box-shadow:0 0 20px var(--green);
+}
+.orbit.two:before{background:var(--ink);box-shadow:none}
+.orbit.three:before{width:7px;height:7px;top:-4px}
+
+.dashboard-frame{
+  position:absolute;
+  z-index:4;
+  left:50%;
+  top:50%;
+  width:min(560px,88%);
+  overflow:hidden;
+  border:1px solid rgba(18,22,19,.18);
+  border-radius:30px;
+  transform:translate(-50%,-50%) rotateX(7deg) rotateY(-10deg);
+  transform-style:preserve-3d;
+  background:rgba(250,255,250,.88);
+  backdrop-filter:blur(18px);
+  box-shadow:0 45px 130px rgba(18,22,19,.2);
+  transition:transform .5s var(--ease),box-shadow .5s;
+  will-change:transform;
+}
+.dashboard-frame:hover{box-shadow:0 55px 150px rgba(18,22,19,.25)}
+.dashboard-frame:after{
+  content:"";
+  position:absolute;
+  z-index:5;
+  inset:0;
+  pointer-events:none;
+  background:linear-gradient(180deg,transparent,rgba(43,238,75,.13),transparent);
+  transform:translateY(-130%);
+  animation:scanner 5.3s ease-in-out infinite;
+}
+.frame-top{
+  height:53px;
+  padding:0 17px;
+  display:flex;
+  align-items:center;
+  gap:7px;
+  border-bottom:1px solid var(--line);
+}
+.window-dot{width:9px;height:9px;border-radius:50%;background:var(--sage)}
+.window-dot:nth-child(2){background:var(--moss)}
+.window-dot:nth-child(3){background:var(--green)}
+.frame-label{
+  margin-left:auto;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  color:var(--gray);
+  font-size:8px;
+  font-weight:900;
+  letter-spacing:.11em;
+  text-transform:uppercase;
+}
+.frame-body{padding:17px;display:grid;gap:10px}
+.frame-row{
+  padding:11px;
+  display:grid;
+  grid-template-columns:62px 1fr auto;
+  align-items:center;
+  gap:11px;
+  border:1px solid var(--line);
+  border-radius:15px;
+  background:#fff;
+  cursor:pointer;
+  transition:.25s var(--ease);
+}
+.frame-row:hover{transform:translateY(-3px) scale(1.006);border-color:var(--ink)}
+.frame-thumb{
+  position:relative;
+  width:62px;
+  height:48px;
+  overflow:hidden;
+  border-radius:10px;
+  display:grid;
+  place-items:center;
+  background:var(--ink);
+  color:var(--green);
+  font:400 25px/1 var(--serif);
+}
+.frame-thumb img{width:100%;height:100%;object-fit:cover}
+.frame-row h3{
+  margin:0 0 4px;
+  font-size:12px;
+  line-height:1.35;
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+}
+.frame-row p{margin:0;color:var(--gray);font-size:9px}
+
+.status{
+  min-height:25px;
+  padding:0 8px;
+  border-radius:999px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  white-space:nowrap;
+  font-size:7px;
+  font-weight:900;
+  letter-spacing:.07em;
+  text-transform:uppercase;
+}
+.status.confirmed{background:#e4f9e7;color:#167526}
+.status.cross{background:#e8eeff;color:#2a50b8}
+.status.single{background:#edf1ed;color:var(--gray)}
+
+.hyper-frame{
+  position:absolute;
+  z-index:6;
+  overflow:hidden;
+  border:1px solid rgba(18,22,19,.16);
+  border-radius:21px;
+  background:rgba(250,255,250,.84);
+  backdrop-filter:blur(17px);
+  box-shadow:0 28px 80px rgba(18,22,19,.15);
+  transform-style:preserve-3d;
+  will-change:transform;
+}
+.hyper-frame:before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:3;
+  border-radius:inherit;
+  padding:1px;
+  pointer-events:none;
+  background:linear-gradient(140deg,rgba(43,238,75,.9),transparent 42%,rgba(18,22,19,.22));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask-composite:exclude;
+}
+.hyper-frame.one{width:245px;left:-6px;top:38px;transform:rotate(-7deg)}
+.hyper-frame.two{width:220px;right:-5px;top:15px;transform:rotate(7deg)}
+.hyper-frame.three{width:255px;right:0;bottom:34px;transform:rotate(-5deg)}
+.hyper-frame.four{width:218px;left:15px;bottom:55px;transform:rotate(7deg)}
+.hyper-head{
+  height:37px;
+  padding:0 13px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  border-bottom:1px solid var(--line);
+  color:var(--gray);
+  font-size:7px;
+  font-weight:900;
+  letter-spacing:.11em;
+  text-transform:uppercase;
+}
+.hyper-body{padding:13px}
+.hyper-body h4{
+  margin:0 0 7px;
+  font-size:11px;
+  line-height:1.4;
+  display:-webkit-box;
+  -webkit-line-clamp:3;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+}
+.hyper-body p{margin:0;color:var(--gray);font-size:9px;line-height:1.5}
+.hyper-image{height:100px;margin-bottom:9px;overflow:hidden;border-radius:12px;background:var(--ink)}
+.hyper-image img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(.95)}
+.meter-list{display:grid;gap:5px;margin-top:10px}
+.meter{height:5px;overflow:hidden;border-radius:999px;background:var(--sage)}
+.meter:after{
+  content:"";
+  display:block;
+  width:var(--meter,35%);
+  height:100%;
+  border-radius:inherit;
+  background:var(--green);
+  transition:width 1.1s var(--ease);
+}
+
+.news-ticker{
+  overflow:hidden;
+  border-block:1px solid var(--line);
+  background:rgba(250,255,250,.78);
+}
+.ticker-track{
+  height:68px;
+  width:max-content;
+  display:flex;
+  align-items:center;
+  gap:28px;
+  white-space:nowrap;
+  animation:marquee 64s linear infinite;
+}
+.ticker-track strong{font:400 24px/1 var(--serif);letter-spacing:-.025em}
+.ticker-track span{
+  color:var(--gray);
+  font-size:8px;
+  font-weight:900;
+  letter-spacing:.11em;
+  text-transform:uppercase;
+}
+
+.section{padding:100px 0}
+.section.dark{background:var(--ink);color:var(--bone)}
+.section-head{
+  margin-bottom:43px;
+  display:grid;
+  grid-template-columns:.9fr 1fr;
+  align-items:end;
+  gap:40px;
+}
+.kicker{
+  margin-bottom:13px;
+  color:var(--gray);
+  font-size:8px;
+  font-weight:900;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+}
+.dark .kicker{color:var(--moss)}
+.section h2{
+  margin:0;
+  font:400 clamp(48px,6.7vw,100px)/.89 var(--serif);
+  letter-spacing:-.058em;
+}
+.section-intro{
+  max-width:650px;
+  margin:0;
+  color:var(--gray);
+  font-size:16px;
+  line-height:1.7;
+}
+.dark .section-intro{color:var(--sage)}
+.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.feature-card{
+  position:relative;
+  min-height:270px;
+  overflow:hidden;
+  padding:28px;
+  border:1px solid var(--line);
+  border-radius:24px;
+  background:rgba(250,255,250,.68);
+  transition:.35s var(--ease);
+}
+.feature-card:hover{transform:translateY(-8px);border-color:var(--ink);box-shadow:var(--shadow)}
+.feature-card:after{
+  content:"";
+  position:absolute;
+  width:180px;
+  height:180px;
+  right:-70px;
+  top:-70px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(43,238,75,.28),transparent 70%);
+  transition:transform .5s var(--ease);
+}
+.feature-card:hover:after{transform:scale(1.35)}
+.feature-number{margin-bottom:55px;color:var(--gray);font:400 42px/1 var(--serif)}
+.feature-card h3{margin:0 0 11px;font-size:20px;letter-spacing:-.025em}
+.feature-card p{margin:0;color:var(--gray);font-size:13px;line-height:1.65}
+
+.intel-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.intel-panel{
+  position:relative;
+  overflow:hidden;
+  padding:34px;
+  border:1px solid var(--line-dark);
+  border-radius:28px;
+  background:linear-gradient(145deg,rgba(250,255,250,.085),rgba(250,255,250,.018));
+}
+.intel-panel:before{
+  content:"";
+  position:absolute;
+  width:230px;
+  height:230px;
+  right:-100px;
+  top:-110px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(43,238,75,.2),transparent 68%);
+}
+.intel-panel h3{
+  position:relative;
+  margin:0 0 17px;
+  font:400 clamp(39px,4.4vw,61px)/.93 var(--serif);
+  letter-spacing:-.05em;
+}
+.intel-panel>p{position:relative;margin:0;color:var(--sage);font-size:13px;line-height:1.65}
+.intel-list{position:relative;margin-top:27px;display:grid;gap:9px}
+.intel-item{
+  padding:14px;
+  display:flex;
+  gap:12px;
+  border:1px solid var(--line-dark);
+  border-radius:14px;
+  transition:.25s var(--ease);
+}
+.intel-item:hover{transform:translateX(6px);border-color:var(--green)}
+.intel-item i{
+  width:8px;
+  height:8px;
+  margin-top:5px;
+  flex:0 0 auto;
+  border-radius:50%;
+  background:var(--green);
+  box-shadow:0 0 13px var(--green);
+}
+.intel-item b{display:block;margin-bottom:4px;font-size:12px}
+.intel-item span{display:block;color:var(--sage);font-size:11px;line-height:1.5}
+
+.price-panel{
+  overflow:hidden;
+  border:1px solid var(--line);
+  border-radius:31px;
+  display:grid;
+  grid-template-columns:.9fr 1.1fr;
+  background:#fff;
+}
+.price-dark{padding:38px;background:var(--ink);color:var(--bone)}
+.price-dark h3{margin:0 0 17px;font:400 60px/.9 var(--serif);letter-spacing:-.05em}
+.price-dark p{margin:0;color:var(--sage);font-size:13px;line-height:1.65}
+.price-light{padding:38px}
+.price-row{
+  padding:17px 0;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  border-bottom:1px solid var(--line);
+}
+.price-row:last-of-type{border-bottom:0}
+.price-row b{font-size:17px}
+.price-row span{color:var(--gray);font-size:12px}
+.price-value{white-space:nowrap;font:400 40px/1 var(--serif);letter-spacing:-.04em}
+
+.cta-band{padding:78px 0;background:var(--green)}
+.cta-grid{display:grid;grid-template-columns:1fr auto;align-items:center;gap:35px}
+.cta-band h2{margin:0;font:400 clamp(55px,8vw,115px)/.84 var(--serif);letter-spacing:-.063em}
+.cta-band p{max-width:650px;margin:16px 0 0;color:#1d4525;font-size:14px;font-weight:600;line-height:1.65}
+
+.footer{padding:55px 0 38px;background:var(--ink);color:var(--bone)}
+.footer-grid{display:grid;grid-template-columns:1.25fr repeat(3,1fr);gap:29px}
+.footer-logo{font:400 64px/.86 var(--serif);letter-spacing:-.06em}
+.footer p,.footer button,.footer a{
+  margin:9px 0 0;
+  padding:0;
+  border:0;
+  display:block;
+  background:none;
+  color:var(--sage);
+  cursor:pointer;
+  text-align:left;
+  font-size:11px;
+  line-height:1.75;
+}
+.footer button:hover,.footer a:hover{color:var(--green)}
+.footer b{color:var(--green);font-size:8px;letter-spacing:.13em;text-transform:uppercase}
+
+/* Application */
+#app{min-height:100vh;background:var(--paper)}
+.app-nav{
+  position:sticky;
+  z-index:110;
+  top:0;
+  border-bottom:1px solid var(--line);
+  background:rgba(250,255,250,.92);
+  backdrop-filter:blur(20px);
+}
+.app-nav-inner{min-height:70px;display:flex;align-items:center;gap:15px}
+.app-tabs{
+  margin-left:16px;
+  padding:4px;
+  display:flex;
+  gap:3px;
+  border-radius:10px;
+  background:#e8eee8;
+}
+.app-tab{
+  min-height:37px;
+  padding:0 14px;
+  border:0;
+  border-radius:7px;
+  background:none;
+  color:var(--gray);
+  cursor:pointer;
+  font-size:8px;
+  font-weight:900;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  transition:.2s;
+}
+.app-tab.active{background:var(--ink);color:var(--bone);box-shadow:0 8px 24px rgba(18,22,19,.15)}
+.app-controls{margin-left:auto;display:flex;align-items:center;gap:7px}
+
+.app-layout{
+  padding:23px 0 75px;
+  display:grid;
+  grid-template-columns:245px minmax(0,1fr);
+  gap:20px;
+}
+.sidebar{
+  position:sticky;
+  top:94px;
+  align-self:start;
+  display:grid;
+  gap:12px;
+}
+.side-panel{padding:14px;border:1px solid var(--line);border-radius:17px;background:#fff}
+.side-title{
+  margin:0 0 8px;
+  color:var(--gray);
+  font-size:7px;
+  font-weight:900;
+  letter-spacing:.13em;
+  text-transform:uppercase;
+}
+.filter-button{
+  width:100%;
+  min-height:36px;
+  padding:0 9px;
+  border:0;
+  border-radius:8px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  background:none;
+  color:var(--slate);
+  cursor:pointer;
+  text-align:left;
+  font-size:11px;
+  font-weight:700;
+  transition:.18s;
+}
+.filter-button:hover{background:#f0f5f0}
+.filter-button.active{background:var(--ink);color:var(--bone)}
+.filter-number{
+  padding:2px 7px;
+  border-radius:999px;
+  background:#edf2ed;
+  color:var(--gray);
+  font-size:8px;
+}
+.filter-button.active .filter-number{background:var(--green);color:var(--ink)}
+
+.command-card{
+  position:relative;
+  margin-bottom:14px;
+  padding:23px 25px;
+  overflow:hidden;
+  border-radius:23px;
+  display:grid;
+  grid-template-columns:1fr auto;
+  align-items:center;
+  gap:18px;
+  background:var(--ink);
+  color:var(--bone);
+}
+.command-card:before{
+  content:"";
+  position:absolute;
+  width:300px;
+  height:300px;
+  right:-90px;
+  top:-120px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(43,238,75,.38),transparent 68%);
+  animation:breathe 5s ease-in-out infinite;
+}
+.command-content,.command-card .btn{position:relative}
+.command-live{
+  margin-bottom:7px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  color:var(--moss);
+  font-size:7px;
+  font-weight:900;
+  letter-spacing:.13em;
+  text-transform:uppercase;
+}
+.command-card h1{margin:0;font:400 clamp(29px,4vw,47px)/.95 var(--serif);letter-spacing:-.045em}
+.command-card p{max-width:780px;margin:8px 0 0;color:var(--sage);font-size:11px;line-height:1.55}
+
+.app-stats{margin-bottom:14px;display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.app-stat{padding:13px 14px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.app-stat strong{display:block;font:400 30px/1 var(--serif);letter-spacing:-.04em}
+.app-stat span{
+  display:block;
+  margin-top:6px;
+  color:var(--gray);
+  font-size:7px;
+  font-weight:900;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+}
+
+.toolbar{margin-bottom:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.search-box{
+  min-width:250px;
+  min-height:45px;
+  padding:0 13px;
+  flex:1;
+  border:1px solid var(--line);
+  border-radius:10px;
+  display:flex;
+  align-items:center;
+  gap:9px;
+  background:#fff;
+  transition:.2s;
+}
+.search-box:focus-within{border-color:var(--green);box-shadow:0 0 0 4px rgba(43,238,75,.1)}
+.search-box svg{width:16px;height:16px;fill:none;stroke:var(--gray);stroke-width:2}
+.search-box input{width:100%;border:0;outline:0;background:none;font-size:12px}
+.chips{display:flex;gap:5px;flex-wrap:wrap}
+.chip{
+  min-height:34px;
+  padding:0 11px;
+  border:1px solid var(--line);
+  border-radius:999px;
+  background:#fff;
+  color:var(--gray);
+  cursor:pointer;
+  font-size:9px;
+  font-weight:800;
+  transition:.2s;
+}
+.chip:hover{border-color:var(--ink)}
+.chip.active{border-color:var(--green);background:var(--green);color:var(--ink)}
+.layout-toggle{overflow:hidden;border:1px solid var(--line);border-radius:8px;display:flex;background:#fff}
+.layout-button{width:39px;height:39px;border:0;display:grid;place-items:center;background:none;cursor:pointer}
+.layout-button.active{background:var(--ink);color:var(--green)}
+.layout-button svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
+
+.view{animation:viewIn .42s var(--ease) both}
+.feed{display:grid;gap:12px}
+.feed.grid{grid-template-columns:repeat(3,1fr)}
+.topic-card{
+  overflow:hidden;
+  border:1px solid var(--line);
+  border-radius:20px;
+  display:grid;
+  grid-template-columns:290px 1fr;
+  background:#fff;
+  transition:.3s var(--ease);
+  animation:cardIn .5s var(--ease) both;
+}
+.topic-card:hover{transform:translateY(-5px);border-color:var(--ink);box-shadow:0 24px 60px rgba(18,22,19,.09)}
+.feed.grid .topic-card{grid-template-columns:1fr}
+.topic-media{
+  position:relative;
+  min-height:218px;
+  overflow:hidden;
+  display:grid;
+  place-items:center;
+  background:var(--ink);
+  cursor:pointer;
+}
+.feed.grid .topic-media{min-height:185px}
+.topic-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .7s var(--ease)}
+.topic-card:hover .topic-media img{transform:scale(1.055)}
+.placeholder-q{font:italic 78px/1 var(--serif);color:var(--green)}
+.image-credit{
+  position:absolute;
+  left:9px;
+  right:9px;
+  bottom:9px;
+  overflow:hidden;
+  padding:5px 7px;
+  border-radius:6px;
+  background:rgba(18,22,19,.68);
+  color:#fff;
+  backdrop-filter:blur(6px);
+  white-space:nowrap;
+  text-overflow:ellipsis;
+  font-size:7px;
+}
+.media-type{
+  position:absolute;
+  left:9px;
+  top:9px;
+  padding:5px 7px;
+  border-radius:6px;
+  background:var(--green);
+  font-size:7px;
+  font-weight:900;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+.topic-body{padding:19px 20px;display:flex;flex-direction:column;gap:8px}
+.topic-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:var(--gray);font-size:9px;font-weight:700}
+.topic-meta strong{color:var(--ink)}
+.topic-title{margin:0;font-size:18px;line-height:1.25;letter-spacing:-.02em}
+.feed.grid .topic-title{font-size:15px}
+.topic-title a:hover{text-decoration:underline;text-decoration-color:var(--green);text-decoration-thickness:3px}
+.topic-description{
+  margin:0;
+  color:var(--gray);
+  font-size:11px;
+  line-height:1.58;
+  display:-webkit-box;
+  -webkit-line-clamp:3;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+}
+.topic-sources{display:flex;gap:5px;flex-wrap:wrap}
+.topic-sources span{padding:4px 7px;border-radius:6px;background:#edf2ed;font-size:8px;font-weight:800}
+.topic-actions{margin-top:auto;padding-top:6px;display:flex;gap:6px;flex-wrap:wrap}
+.favorite.active{border-color:var(--ink);background:var(--ink);color:var(--green)}
+
+.empty-state{
+  padding:48px 20px;
+  border:1px dashed var(--line);
+  border-radius:20px;
+  background:#fff;
+  color:var(--gray);
+  text-align:center;
+}
+.empty-state h3{margin:0 0 8px;color:var(--ink);font-size:18px}
+.empty-state p{max-width:520px;margin:0 auto 15px;font-size:11px;line-height:1.6}
+
+.search-results{display:grid;gap:8px}
+.search-result{
+  padding:12px 14px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  display:grid;
+  grid-template-columns:72px 1fr auto;
+  align-items:center;
+  gap:12px;
+  background:#fff;
+  transition:.2s;
+}
+.search-result:hover{border-color:var(--ink);transform:translateX(3px)}
+.result-image{width:72px;height:54px;border-radius:9px;overflow:hidden;display:grid;place-items:center;background:var(--ink);color:var(--green);font:24px var(--serif)}
+.result-image img{width:100%;height:100%;object-fit:cover}
+.search-result h3{margin:0 0 4px;font-size:12px;line-height:1.4}
+.search-result p{margin:0;color:var(--gray);font-size:9px}
+mark{padding:0 2px;border-radius:3px;background:rgba(43,238,75,.38);color:inherit}
+
+.source-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.source-card{
+  padding:18px;
+  border:1px solid var(--line);
+  border-radius:18px;
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:11px;
+  background:#fff;
+  transition:.25s var(--ease);
+}
+.source-card:hover{transform:translateY(-4px);border-color:var(--ink)}
+.source-card h3{margin:0 0 5px;font-size:16px}
+.source-card p{margin:0;color:var(--gray);font-size:10px;line-height:1.55}
+.source-tags{margin-top:8px;display:flex;gap:5px;flex-wrap:wrap}
+.source-tags span{padding:4px 7px;border-radius:6px;background:#edf2ed;font-size:8px;font-weight:800}
+.health{display:flex;align-items:center;justify-content:flex-end;gap:6px;font-size:8px;font-weight:900;text-transform:uppercase}
+.health i{width:8px;height:8px;border-radius:50%;background:var(--sage)}
+.health.ok i{background:var(--green);box-shadow:0 0 12px var(--green)}
+.health.error i{background:var(--red)}
+.latest-list{grid-column:1/-1;margin-top:4px;display:grid;gap:5px}
+.latest-list a{
+  padding:7px 8px;
+  border-radius:7px;
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  background:#f5f8f5;
+  font-size:10px;
+}
+.latest-list a:hover{background:#ecf5ed}
+
+/* Modals */
+.modal{
+  position:fixed;
+  inset:0;
+  z-index:950;
+  padding:25px 14px;
+  overflow:auto;
+  visibility:hidden;
+  opacity:0;
+  pointer-events:none;
+  display:flex;
+  align-items:flex-start;
+  justify-content:center;
+  background:rgba(18,22,19,.7);
+  backdrop-filter:blur(11px);
+  transition:opacity .25s,visibility 0s linear .32s;
+}
+.modal.open{visibility:visible;opacity:1;pointer-events:auto;transition-delay:0s}
+.modal-sheet{
+  width:min(1010px,100%);
+  margin:auto;
+  overflow:hidden;
+  border-radius:27px;
+  background:var(--bone);
+  opacity:0;
+  transform:translateY(26px) scale(.985);
+  transition:opacity .28s,transform .43s var(--ease);
+}
+.modal.open .modal-sheet{opacity:1;transform:none}
+.modal-head{
+  position:relative;
+  overflow:hidden;
+  padding:26px 28px;
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:17px;
+  background:var(--ink);
+  color:var(--bone);
+}
+.modal-head:before{
+  content:"";
+  position:absolute;
+  width:350px;
+  height:350px;
+  right:-100px;
+  top:-160px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(43,238,75,.4),transparent 68%);
+}
+.modal-head-content,.modal-head .close-button{position:relative}
+.modal-kicker{
+  margin-bottom:8px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  color:var(--green);
+  font-size:7px;
+  font-weight:900;
+  letter-spacing:.13em;
+  text-transform:uppercase;
+}
+.modal-head h2{margin:0;font:400 clamp(28px,3.8vw,46px)/.96 var(--serif);letter-spacing:-.045em}
+.modal-head p{margin:9px 0 0;color:var(--sage);font-size:10px;line-height:1.55}
+.modal-body{padding:25px 27px;display:grid;gap:21px}
+
+.brief-image{position:relative;max-height:350px;overflow:hidden;border-radius:18px;background:var(--ink)}
+.brief-image img{width:100%;max-height:350px;object-fit:cover}
+.brief-section h3{
+  margin:0 0 9px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  color:var(--gray);
+  font-size:8px;
+  font-weight:900;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+}
+.brief-section h3:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green)}
+.brief-lead{margin:0;font:400 clamp(21px,2.6vw,29px)/1.25 var(--serif);letter-spacing:-.02em}
+.brief-text{margin:0;color:var(--slate);font-size:12px;line-height:1.7}
+.brief-list{margin:0;padding:0;display:grid;gap:8px}
+.brief-list li{list-style:none;display:flex;gap:9px;color:var(--slate);font-size:11px;line-height:1.62}
+.brief-list li:before{content:"→";color:var(--green);font-weight:900}
+.brief-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.brief-card{padding:14px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.brief-card b{display:block;margin-bottom:5px;font-size:10px}
+.brief-card p{margin:0;color:var(--gray);font-size:10px;line-height:1.55}
+
+.ai-panel{overflow:hidden;border:1px solid rgba(43,238,75,.5);border-radius:22px;background:#fff}
+.ai-head{
+  padding:20px 21px;
+  display:grid;
+  grid-template-columns:1fr auto;
+  align-items:center;
+  gap:14px;
+  background:radial-gradient(circle at 85% 15%,rgba(43,238,75,.3),transparent 35%),var(--ink);
+  color:var(--bone);
+}
+.ai-title{display:flex;align-items:flex-start;gap:12px}
+.ai-icon{width:43px;height:43px;border-radius:13px;display:grid;place-items:center;background:var(--green);color:var(--ink);font:italic 23px var(--serif)}
+.ai-head h3{margin:0 0 4px;font-size:18px}
+.ai-head p{margin:0;color:var(--sage);font-size:10px;line-height:1.5}
+.ai-controls{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#f5f8f5}
+.ai-modes,.ai-selects{display:flex;gap:5px;flex-wrap:wrap}
+.ai-mode,.select{
+  min-height:35px;
+  padding:0 11px;
+  border:1px solid var(--line);
+  border-radius:8px;
+  background:#fff;
+  color:var(--gray);
+  cursor:pointer;
+  font-size:9px;
+  font-weight:800;
+}
+.ai-mode.active{border-color:var(--ink);background:var(--ink);color:var(--bone)}
+.ai-result{min-height:180px;padding:20px 21px}
+.ai-copy{color:var(--slate);font-size:12px;line-height:1.7;animation:viewIn .4s var(--ease) both}
+.ai-copy h4{margin:18px 0 7px;color:var(--ink);font:400 22px/1.1 var(--serif)}
+.ai-copy h4:first-child{margin-top:0}
+.ai-copy p{margin:0 0 10px}
+.ai-copy ul{margin:0 0 10px;padding-left:19px}
+.ai-copy li{margin-bottom:5px}
+.ai-tag{
+  margin-bottom:11px;
+  padding:4px 9px;
+  border-radius:999px;
+  display:inline-block;
+  background:rgba(43,238,75,.16);
+  color:#15491f;
+  font-size:8px;
+  font-weight:900;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+.citation{padding:1px 4px;border-radius:4px;background:rgba(43,238,75,.27);font-size:8px;font-weight:900}
+.loading-box{min-height:150px;display:grid;place-items:center;text-align:center;color:var(--gray)}
+.loader{width:26px;height:26px;margin:0 auto 11px;border:3px solid rgba(18,22,19,.16);border-top-color:var(--ink);border-radius:50%;animation:spin .7s linear infinite}
+.loading-box b{display:block;margin-bottom:5px;color:var(--ink);font-size:12px}
+.loading-box p{margin:0;font-size:10px}
+.ask-panel{padding:20px;border:1px solid var(--line);border-radius:20px;background:#fff}
+.ask-panel h3{margin:0 0 5px;font-size:18px}
+.ask-panel>p{margin:0 0 14px;color:var(--gray);font-size:10px;line-height:1.55}
+.quick-prompts{margin-bottom:11px;display:flex;gap:6px;flex-wrap:wrap}
+.quick-prompt{
+  min-height:34px;
+  padding:0 11px;
+  border:1px solid var(--line);
+  border-radius:999px;
+  background:#f5f8f5;
+  cursor:pointer;
+  font-size:9px;
+  font-weight:800;
+}
+.quick-prompt:hover{border-color:var(--green);background:rgba(43,238,75,.12)}
+.ask-row{display:grid;grid-template-columns:1fr auto;gap:7px}
+.ask-row textarea{
+  min-height:70px;
+  max-height:180px;
+  padding:11px 12px;
+  resize:vertical;
+  border:1px solid var(--line);
+  border-radius:11px;
+  background:var(--bone);
+  font-size:11px;
+  line-height:1.5;
+}
+.chat{margin-top:14px;display:grid;gap:9px}
+.message{padding:13px 14px;border-radius:14px;font-size:11px;line-height:1.65;animation:viewIn .35s var(--ease)}
+.message.user{max-width:82%;margin-left:auto;background:var(--ink);color:var(--bone)}
+.message.ai{border:1px solid var(--line);background:#f7faf7}
+.message-label{margin-bottom:5px;color:var(--gray);font-size:7px;font-weight:900;letter-spacing:.1em;text-transform:uppercase}
+.message.user .message-label{color:var(--moss)}
+
+.auth-card{width:min(440px,100%);border-radius:26px}
+.auth-body{padding:21px 23px 25px}
+.auth-tabs{margin-bottom:17px;padding:4px;display:flex;gap:4px;border-radius:11px;background:#e8eee8}
+.auth-tab{
+  min-height:38px;
+  flex:1;
+  border:0;
+  border-radius:8px;
+  background:none;
+  color:var(--gray);
+  cursor:pointer;
+  font-size:8px;
+  font-weight:900;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+.auth-tab.active{background:var(--ink);color:var(--bone)}
+.field{margin-bottom:10px}
+.field label{
+  display:block;
+  margin-bottom:6px;
+  color:var(--gray);
+  font-size:7px;
+  font-weight:900;
+  letter-spacing:.11em;
+  text-transform:uppercase;
+}
+.field input{
+  width:100%;
+  min-height:47px;
+  padding:0 13px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:#fff;
+  outline:0;
+  font-size:12px;
+}
+.field input:focus{border-color:var(--green);box-shadow:0 0 0 4px rgba(43,238,75,.1)}
+.magic-button{
+  width:100%;
+  min-height:48px;
+  border:1px solid var(--line);
+  border-radius:11px;
+  background:#fff;
+  cursor:pointer;
+  font-size:11px;
+  font-weight:800;
+  transition:.22s;
+}
+.magic-button:hover{transform:translateY(-2px);border-color:var(--ink);box-shadow:0 13px 35px rgba(18,22,19,.09)}
+.divider{margin:16px 0;display:flex;align-items:center;gap:10px;color:var(--gray);font-size:8px;font-weight:900;text-transform:uppercase}
+.divider:before,.divider:after{content:"";height:1px;flex:1;background:var(--line)}
+.forgot-row{margin:4px 0 14px;display:flex;justify-content:flex-end}
+.text-button{padding:0;border:0;background:none;cursor:pointer;font-size:9px;font-weight:800;text-decoration:underline}
+.auth-submit{width:100%}
+.auth-message{display:none;margin-top:12px;padding:10px 12px;border-radius:9px;font-size:10px;line-height:1.55}
+.auth-message.show{display:block}
+.auth-message.success{border-left:3px solid var(--green);background:#e9fbec;color:#15491f}
+.auth-message.error{border-left:3px solid var(--red);background:#fdecec;color:#8c2727}
+.auth-legal{margin:14px 0 0;color:var(--gray);font-size:8px;line-height:1.6}
+.local-notice{
+  margin-bottom:13px;
+  padding:10px 12px;
+  border-left:3px solid var(--amber);
+  border-radius:8px;
+  background:#fff5e5;
+  color:#684510;
+  font-size:9px;
+  line-height:1.55;
+}
+.account-summary{display:grid;gap:11px}
+.account-row{padding:12px;border:1px solid var(--line);border-radius:13px;display:flex;align-items:center;gap:11px;background:#fff}
+.account-avatar{width:43px;height:43px;border-radius:12px;display:grid;place-items:center;background:var(--ink);color:var(--green);font:21px var(--serif)}
+.account-row b{display:block;font-size:12px}
+.account-row span{display:block;margin-top:3px;color:var(--gray);font-size:9px}
+
+.legal-content h3{margin:6px 0 7px;font-size:16px}
+.legal-content p{margin:0 0 12px;color:var(--gray);font-size:11px;line-height:1.7}
+
+.toast{
+  position:fixed;
+  z-index:1300;
+  right:20px;
+  bottom:20px;
+  max-width:380px;
+  padding:13px 16px;
+  border-radius:12px;
+  background:var(--ink);
+  color:var(--bone);
+  box-shadow:0 30px 80px rgba(18,22,19,.32);
+  font-size:10px;
+  font-weight:800;
+  line-height:1.5;
+  opacity:0;
+  transform:translateY(70px);
+  pointer-events:none;
+  transition:.3s var(--ease);
+}
+.toast.show{opacity:1;transform:none}
+.toast.success{background:var(--green);color:var(--ink)}
+.toast.error{background:#8c2727}
+
+.mobile-filter{display:none}
+
+/* View Transition API */
+::view-transition-old(root){animation:oldPage .3s ease both}
+::view-transition-new(root){animation:newPage .45s var(--ease) both}
+
+/* Animations */
+@keyframes marquee{to{transform:translateX(-50%)}}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.58);opacity:.48}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes orbit{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes breathe{50%{transform:scale(1.09);opacity:.8}}
+@keyframes scanner{0%{transform:translateY(-130%)}100%{transform:translateY(260%)}}
+@keyframes logoLight{0%,70%{transform:translateX(-80%) rotate(20deg)}100%{transform:translateX(90%) rotate(20deg)}}
+@keyframes buttonSweep{to{transform:translateX(100%)}}
+@keyframes menuIn{to{opacity:1;transform:none}}
+@keyframes cardIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes viewIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes progressRun{0%{width:0}70%{width:75%}100%{width:100%;opacity:0}}
+@keyframes oldPage{to{opacity:0;transform:translateY(-10px);filter:blur(4px)}}
+@keyframes newPage{from{opacity:0;transform:translateY(12px);filter:blur(5px)}}
+
+/* Responsive */
+@media(max-width:1180px){
+  .nav-links{display:none}
+  .hero-inner{grid-template-columns:1fr;padding-top:40px}
+  .hero-scene{order:-1;min-height:570px}
+  .hero{min-height:auto}
+  .hero-inner{min-height:auto}
+  .section-head,.price-panel,.cta-grid{grid-template-columns:1fr}
+  .feature-grid{grid-template-columns:1fr 1fr}
+  .feed.grid{grid-template-columns:1fr 1fr}
+  .app-stats{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:860px){
+  .menu-grid{grid-template-columns:1fr}
+  .menu-visual{display:none}
+  .menu-main{border-right:0}
+  .app-layout{grid-template-columns:1fr}
+  .sidebar{position:static;display:none}
+  .sidebar.open{display:grid;animation:viewIn .3s var(--ease)}
+  .mobile-filter{display:grid}
+  .topic-card{grid-template-columns:1fr}
+  .topic-media{min-height:210px}
+  .source-grid,.intel-grid{grid-template-columns:1fr}
+  .command-card{grid-template-columns:1fr}
+  .ai-head{grid-template-columns:1fr}
+}
+@media(max-width:620px){
+  .wrap{width:calc(100% - 28px)}
+  .announcement{height:33px}
+  .nav-inner{height:68px}
+  .nav-actions>.btn{display:none}
+  .user-button span{display:none}
+  .wordmark small{display:none}
+  .hero-title{font-size:clamp(58px,18vw,95px)}
+  .hero-scene{min-height:445px}
+  .hyper-frame{display:none}
+  .dashboard-frame{width:96%;transform:translate(-50%,-50%) rotateX(3deg) rotateY(-5deg)}
+  .orbit.one{width:500px;height:500px}
+  .orbit.two{width:410px;height:410px}
+  .orbit.three{width:320px;height:320px}
+  .hero-stats{grid-template-columns:1fr 1fr}
+  .feature-grid{grid-template-columns:1fr}
+  .section{padding:72px 0}
+  .menu-main{padding:23px}
+  .menu-meta,.footer-grid{grid-template-columns:1fr}
+  .app-nav-inner{padding:9px 0;flex-wrap:wrap}
+  .app-tabs{order:3;width:100%;margin-left:0;overflow:auto}
+  .app-tab{flex:1;padding:0 9px}
+  .app-stats{grid-template-columns:1fr 1fr}
+  .feed.grid{grid-template-columns:1fr}
+  .search-result{grid-template-columns:1fr}
+  .result-image{display:none}
+  .brief-grid{grid-template-columns:1fr}
+  .modal-head,.modal-body{padding-left:19px;padding-right:19px}
+  .ai-controls{flex-direction:column;align-items:stretch}
+  .ai-modes,.ai-selects{width:100%}
+  .ai-mode,.select{flex:1}
+  .ask-row{grid-template-columns:1fr}
+  .ask-row .btn{width:100%}
+  .cursor-orb{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{
+    scroll-behavior:auto!important;
+    animation-duration:.001ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.001ms!important;
+  }
+}
+@media(print){
+  .noise,.cursor-orb,.announcement,.nav,.app-nav,.sidebar,.toolbar,.toast,.route-wipe,.route-progress,.ai-controls,.ask-panel,.topic-actions,.modal-head .close-button{display:none!important}
+  .modal{position:static;visibility:visible;opacity:1;padding:0;background:#fff}
+  .modal-sheet{width:100%;opacity:1;transform:none}
+}
+</style>
+</head>
+
+<body>
+<div class="noise"></div>
+<div class="cursor-orb" id="cursorOrb"></div>
+<div class="route-progress" id="routeProgress"></div>
+<div class="route-wipe" id="routeWipe"></div>
+<div class="toast" id="toast"></div>
+
+<!-- MENU -->
+<div class="menu-overlay" id="menuOverlay" aria-hidden="true">
+  <div class="menu-grid">
+    <div class="menu-main">
+      <div class="menu-top">
+        <button class="brand" type="button" data-action="home" aria-label="Accueil QUOREMA">
+          <span class="logo-mark"><span>Q</span></span>
+          <span class="wordmark">QUOREMA<small>Navigation</small></span>
+        </button>
+        <button class="close-button" type="button" data-action="close-menu" aria-label="Fermer le menu"></button>
+      </div>
+
+      <div class="menu-links">
+        <button class="menu-route" type="button" data-route="feed"><span>01</span>Live feed</button>
+        <button class="menu-route" type="button" data-route="search"><span>02</span>Recherche</button>
+        <button class="menu-route" type="button" data-route="saved"><span>03</span>Favoris</button>
+        <button class="menu-route" type="button" data-route="sources"><span>04</span>Sources</button>
+        <button class="menu-route" type="button" data-action="top-brief"><span>05</span>AI Brief</button>
+        <button class="menu-route" type="button" data-action="account"><span>06</span>Mon compte</button>
+      </div>
+
+      <div class="menu-meta">
+        <div>
+          <b>Intelligence médiatique</b>
+          Les articles sont regroupés selon leurs similarités. Les médias d’un même groupe éditorial ne comptent qu’une fois.
+        </div>
+        <div>
+          <b>Compte QUOREMA</b>
+          Connexion par mot de passe ou lien magique. L’accès PRO est offert pendant 90 jours.
+        </div>
+      </div>
+    </div>
+
+    <div class="menu-visual">
+      <div class="menu-card">
+        <h2 id="menuStoryTitle">See beyond the news.</h2>
+        <p id="menuStoryText">Comparez les publications, repérez les convergences et interrogez l’actualité depuis une interface unique.</p>
+        <button class="btn primary" type="button" data-action="top-brief">Générer le briefing</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LANDING -->
+<div id="landing">
+  <div class="announcement">
+    <div class="marquee">
+      <span><i class="live-dot"></i> QUOREMA LIVE MEDIA INTELLIGENCE</span>
+      <span>PRO offert pendant 90 jours</span>
+      <span>7 flux publics surveillés</span>
+      <span>AI Press Brief personnalisé</span>
+      <span><i class="live-dot"></i> QUOREMA LIVE MEDIA INTELLIGENCE</span>
+      <span>PRO offert pendant 90 jours</span>
+      <span>7 flux publics surveillés</span>
+      <span>AI Press Brief personnalisé</span>
+    </div>
+  </div>
+
+  <nav class="nav" id="mainNav">
+    <div class="wrap nav-inner">
+      <button class="brand" type="button" data-action="home" aria-label="QUOREMA accueil">
+        <span class="logo-mark"><span>Q</span></span>
+        <span class="wordmark">QUOREMA<small>Live Media Intelligence</small></span>
+      </button>
+
+      <div class="nav-links">
+        <button class="nav-link" type="button" data-scroll="live">Live feed</button>
+        <button class="nav-link" type="button" data-scroll="intelligence">Intelligence</button>
+        <button class="nav-link" type="button" data-scroll="aiSection">AI Press Brief</button>
+        <button class="nav-link" type="button" data-scroll="pricing">Tarifs</button>
+      </div>
+
+      <div class="nav-actions">
+        <button class="user-button" type="button" data-action="account">
+          <span class="user-avatar">+</span><span>Compte</span>
+        </button>
+        <button class="btn ghost" type="button" data-route="sources">Sources</button>
+        <button class="btn primary" type="button" data-route="feed">Entrer en live</button>
+        <button class="menu-button" type="button" data-action="open-menu" aria-label="Ouvrir le menu">
+          <span class="menu-lines"></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-grid"></div>
+
+      <div class="wrap hero-inner">
+        <div class="hero-content">
+          <div class="eyebrow"><i class="live-dot"></i> Live Media Intelligence</div>
+          <h1 class="hero-title">See beyond <em>the news.</em></h1>
+
+          <p class="hero-copy">
+            QUOREMA lit les flux publics de sept médias internationaux, regroupe les articles qui racontent le même événement et transforme ce contexte en briefing exploitable.
+          </p>
+
+          <div class="hero-actions">
+            <button class="btn primary" type="button" data-route="feed">Ouvrir QUOREMA Live</button>
+            <button class="btn ghost" type="button" data-auth-mode="signup">Créer un compte gratuit</button>
+          </div>
+
+          <div class="hero-proof">
+            <span><i></i> Aucune carte bancaire</span>
+            <span><i></i> Sources toujours visibles</span>
+            <span><i></i> Compte PRO offert 90 jours</span>
+          </div>
+
+          <div class="hero-stats">
+            <div class="hero-stat"><strong id="heroArticles">—</strong><span>Articles live</span></div>
+            <div class="hero-stat"><strong id="heroTopics">—</strong><span>Sujets</span></div>
+            <div class="hero-stat"><strong id="heroCross">—</strong><span>Recoupés</span></div>
+            <div class="hero-stat"><strong id="heroSources">—</strong><span>Sources OK</span></div>
+          </div>
+        </div>
+
+        <div class="hero-scene" id="heroScene">
+          <div class="scene-aura"></div>
+          <div class="orbit one"></div>
+          <div class="orbit two"></div>
+          <div class="orbit three"></div>
+
+          <div class="hyper-frame one" data-depth="20">
+            <div class="hyper-head"><i class="live-dot"></i> Cross-check</div>
+            <div class="hyper-body">
+              <h4 id="crossFrameTitle">Comparaison des flux en cours</h4>
+              <p id="crossFrameText">Recherche des sujets couverts par plusieurs groupes éditoriaux.</p>
+              <div class="meter-list">
+                <i class="meter" id="meterOne"></i>
+                <i class="meter" id="meterTwo"></i>
+                <i class="meter" id="meterThree"></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="hyper-frame two" data-depth="28">
+            <div class="hyper-head">Image du média</div>
+            <div class="hyper-body">
+              <div class="hyper-image" id="hyperImage"></div>
+              <p id="hyperImageCredit">Image issue du flux RSS et créditée.</p>
+            </div>
+          </div>
+
+          <div class="hyper-frame three" data-depth="24">
+            <div class="hyper-head">AI Press Brief</div>
+            <div class="hyper-body">
+              <h4 id="aiFrameTitle">Synthèse personnalisée</h4>
+              <p>Faits, chronologie, enjeux, divergences et conséquences possibles.</p>
+            </div>
+          </div>
+
+          <div class="hyper-frame four" data-depth="17">
+            <div class="hyper-head">Source health</div>
+            <div class="hyper-body">
+              <h4 id="healthFrameTitle">7 flux surveillés</h4>
+              <p id="healthFrameText">Première lecture en cours…</p>
+              <div class="meter-list">
+                <i class="meter" id="meterFour"></i>
+                <i class="meter" id="meterFive"></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="dashboard-frame" id="dashboardFrame">
+            <div class="frame-top">
+              <i class="window-dot"></i>
+              <i class="window-dot"></i>
+              <i class="window-dot"></i>
+              <span class="frame-label"><i class="live-dot"></i> QUOREMA LIVE FEED</span>
+            </div>
+            <div class="frame-body" id="heroFeedPreview">
+              <div class="frame-row">
+                <div class="frame-thumb">Q</div>
+                <div>
+                  <h3>Connexion aux flux publics…</h3>
+                  <p>Les premières actualités apparaîtront ici.</p>
+                </div>
+                <span class="status single">Live</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="news-ticker">
+      <div class="ticker-track" id="newsTicker">
+        <strong>Live feed</strong><span>Chargement des titres réels</span>
+        <strong>AI Press Brief</strong><span>Analyse contextualisée</span>
+        <strong>Live feed</strong><span>Chargement des titres réels</span>
+        <strong>AI Press Brief</strong><span>Analyse contextualisée</span>
+      </div>
+    </div>
+
+    <section class="section" id="live">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="kicker">QUOREMA Live</div>
+            <h2>Des informations réelles. Une lecture plus profonde.</h2>
+          </div>
+          <p class="section-intro">
+            Titres, extraits, dates, images et liens viennent des flux publics des médias. QUOREMA les organise sans masquer leur provenance.
+          </p>
+        </div>
+
+        <div class="feature-grid">
+          <article class="feature-card reveal">
+            <div class="feature-number">01</div>
+            <h3>Actualités en direct</h3>
+            <p>Les articles récents sont triés, dédoublonnés et regroupés par événement. Chaque publication conserve son lien d’origine.</p>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="feature-number">02</div>
+            <h3>Recoupement éditorial</h3>
+            <p>Le statut indique le nombre de groupes éditoriaux indépendants qui couvrent un même sujet, sans prétendre décider de sa vérité.</p>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="feature-number">03</div>
+            <h3>Briefing par profil</h3>
+            <p>L’analyse peut être adaptée au grand public, au décideur, au journaliste, au chercheur ou à l’investisseur.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section dark" id="intelligence">
+      <div class="wrap">
+        <div class="intel-grid">
+          <article class="intel-panel reveal">
+            <div class="kicker">Cross-verification</div>
+            <h3>Voir ce qui converge entre les médias.</h3>
+            <p>France 24 et RFI sont comptés comme un seul groupe éditorial. Les autres médias sont comparés indépendamment.</p>
+
+            <div class="intel-list">
+              <div class="intel-item"><i></i><div><b>Source unique</b><span>Un seul groupe éditorial couvre le sujet.</span></div></div>
+              <div class="intel-item"><i></i><div><b>Recoupé</b><span>Deux groupes indépendants couvrent l’événement.</span></div></div>
+              <div class="intel-item"><i></i><div><b>Confirmé</b><span>Trois groupes ou deux groupes avec une agence citée.</span></div></div>
+            </div>
+          </article>
+
+          <article class="intel-panel reveal" id="aiSection">
+            <div class="kicker">AI Press Brief</div>
+            <h3>Interroger le dossier, pas une page vide.</h3>
+            <p>L’IA reçoit le titre, les extraits, les dates et les sources du sujet avant de rédiger sa réponse.</p>
+
+            <div class="intel-list">
+              <div class="intel-item"><i></i><div><b>Résumé express</b><span>L’essentiel, l’enjeu et le prochain signal à surveiller.</span></div></div>
+              <div class="intel-item"><i></i><div><b>Analyse complète</b><span>Chronologie, acteurs, divergences et scénarios.</span></div></div>
+              <div class="intel-item"><i></i><div><b>AI Explain</b><span>Posez votre propre question sur le dossier sélectionné.</span></div></div>
+            </div>
+
+            <button class="btn primary" style="margin-top:23px" type="button" data-action="top-brief">Tester sur un sujet réel</button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pricing">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <div class="kicker">Tarification</div>
+            <h2>Gratuit pour lire. PRO offert 90 jours.</h2>
+          </div>
+          <p class="section-intro">
+            Chaque nouveau compte reçoit QUOREMA PRO pendant trois mois, sans carte bancaire. Le paiement reste désactivé jusqu’au lancement commercial.
+          </p>
+        </div>
+
+        <div class="price-panel reveal">
+          <div class="price-dark">
+            <h3>QUOREMA PRO</h3>
+            <p>Briefings avancés, favoris, profils d’analyse et prochaines fonctions de productivité. Accès offert pendant les 90 premiers jours.</p>
+          </div>
+
+          <div class="price-light">
+            <div class="price-row">
+              <div><b>Lecteur</b><br><span>Live feed, recherche et sources</span></div>
+              <div class="price-value">0 $</div>
+            </div>
+
+            <div class="price-row">
+              <div><b>QUOREMA PRO</b><br><span>Offert 90 jours, puis licence à vie</span></div>
+              <div class="price-value">1,99 $</div>
+            </div>
+
+            <div style="margin-top:22px;display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn primary" type="button" data-auth-mode="signup">Créer mon compte</button>
+              <button class="btn ghost" type="button" data-action="pro">QUOREMA PRO · Bientôt</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-band">
+      <div class="wrap cta-grid">
+        <div>
+          <h2>Interrogez l’actualité.</h2>
+          <p>Choisissez un sujet réel, générez son briefing puis demandez ce qu’il signifie pour votre métier ou votre quotidien.</p>
+        </div>
+        <button class="btn dark" type="button" data-action="top-brief">Lancer AI Press Brief</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-grid">
+      <div>
+        <div class="footer-logo">QUOREMA</div>
+        <p>See Beyond the News. Veille live, recoupement des sources et intelligence médiatique.</p>
+      </div>
+
+      <div>
+        <b>Produit</b>
+        <button type="button" data-route="feed">Live feed</button>
+        <button type="button" data-route="search">Recherche</button>
+        <button type="button" data-action="top-brief">AI Press Brief</button>
+      </div>
+
+      <div>
+        <b>Compte</b>
+        <button type="button" data-auth-mode="signup">Créer un compte</button>
+        <button type="button" data-auth-mode="signin">Se connecter</button>
+        <button type="button" data-action="admin">Console admin</button>
+      </div>
+
+      <div>
+        <b>Transparence</b>
+        <button type="button" data-legal="privacy">Confidentialité</button>
+        <button type="button" data-legal="legal">Mentions légales</button>
+        <p>Les analyses IA doivent être vérifiées dans les sources citées.</p>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- APPLICATION -->
+<div id="app" class="hidden">
+  <nav class="app-nav">
+    <div class="wrap app-nav-inner">
+      <button class="brand" type="button" data-action="home">
+        <span class="logo-mark"><span>Q</span></span>
+        <span class="wordmark">QUOREMA<small>Live Intelligence</small></span>
+      </button>
+
+      <div class="app-tabs">
+        <button class="app-tab active" type="button" data-view="feed">Live feed</button>
+        <button class="app-tab" type="button" data-view="search">Recherche</button>
+        <button class="app-tab" type="button" data-view="saved">Favoris <span id="savedTabCount"></span></button>
+        <button class="app-tab" type="button" data-view="sources">Sources</button>
+      </div>
+
+      <div class="app-controls">
+        <button class="user-button" type="button" data-action="account">
+          <span class="user-avatar">+</span><span>Compte</span>
+        </button>
+
+        <button class="icon-btn mobile-filter" type="button" data-action="filters" aria-label="Filtres">
+          <svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+        </button>
+
+        <button class="icon-btn" id="refreshButton" type="button" data-action="refresh" aria-label="Actualiser">
+          <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>
+        </button>
+
+        <button class="btn ghost small" type="button" data-action="home">Accueil</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="wrap app-layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="side-panel">
+        <h2 class="side-title">Statut</h2>
+        <button class="filter-button active" type="button" data-status="all">Tous <span class="filter-number" id="countAll">0</span></button>
+        <button class="filter-button" type="button" data-status="confirmed">Confirmés <span class="filter-number" id="countConfirmed">0</span></button>
+        <button class="filter-button" type="button" data-status="cross">Recoupés <span class="filter-number" id="countCross">0</span></button>
+        <button class="filter-button" type="button" data-status="single">Source unique <span class="filter-number" id="countSingle">0</span></button>
+      </div>
+
+      <div class="side-panel">
+        <h2 class="side-title">Thèmes</h2>
+        <div id="themeFilters"></div>
+      </div>
+
+      <div class="side-panel">
+        <h2 class="side-title">Médias</h2>
+        <div id="sourceFilters"></div>
+      </div>
+    </aside>
+
+    <main>
+      <section class="command-card">
+        <div class="command-content">
+          <div class="command-live"><i class="live-dot"></i> Live command</div>
+          <h1 id="commandTitle">Connexion aux flux publics…</h1>
+          <p id="commandText">QUOREMA prépare les articles, les images et les regroupements.</p>
+        </div>
+        <button class="btn primary" type="button" data-action="top-brief">AI Press Brief</button>
+      </section>
+
+      <section class="app-stats">
+        <div class="app-stat"><strong id="statArticles">—</strong><span>Articles</span></div>
+        <div class="app-stat"><strong id="statImages">—</strong><span>Images</span></div>
+        <div class="app-stat"><strong id="statTopics">—</strong><span>Sujets</span></div>
+        <div class="app-stat"><strong id="statSources">—</strong><span>Sources OK</span></div>
+        <div class="app-stat"><strong id="statTime">—</strong><span>Dernière lecture</span></div>
+      </section>
+
+      <section class="view" id="view-feed">
+        <div class="toolbar">
+          <label class="search-box">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="feedSearch" type="search" placeholder="Filtrer par mot, lieu ou personne…">
+          </label>
+
+          <div class="chips">
+            <button class="chip active" type="button" data-chip="all">Tout</button>
+            <button class="chip" type="button" data-chip="image">Avec image</button>
+            <button class="chip" type="button" data-chip="video">Vidéo</button>
+            <button class="chip" type="button" data-chip="24h">24 h</button>
+            <button class="chip" type="button" data-chip="fr">Français</button>
+          </div>
+
+          <div class="layout-toggle">
+            <button class="layout-button active" type="button" data-layout="list" aria-label="Liste">
+              <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+            <button class="layout-button" type="button" data-layout="grid" aria-label="Grille">
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="feed" id="feed">
+          <div class="empty-state"><h3>Lecture des flux…</h3><p>Les premiers sujets apparaissent dès qu’une source répond.</p></div>
+        </div>
+      </section>
+
+      <section class="view hidden" id="view-search">
+        <div class="toolbar">
+          <label class="search-box">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="globalSearch" type="search" placeholder="Rechercher dans tous les articles collectés…">
+          </label>
+          <select class="select" id="searchSource" style="min-height:45px"><option value="">Tous les médias</option></select>
+        </div>
+        <div class="search-results" id="searchResults">
+          <div class="empty-state"><h3>Tapez un mot-clé</h3><p>La recherche parcourt les titres et extraits collectés sur 30 jours.</p></div>
+        </div>
+      </section>
+
+      <section class="view hidden" id="view-saved">
+        <div class="feed" id="savedFeed"></div>
+      </section>
+
+      <section class="view hidden" id="view-sources">
+        <div class="source-grid" id="sourceGrid"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- BRIEF MODAL -->
+<div class="modal" id="briefModal" aria-hidden="true">
+  <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="briefTitle">
+    <div class="modal-head">
+      <div class="modal-head-content">
+        <div class="modal-kicker"><i class="live-dot"></i> QUOREMA Intelligence</div>
+        <h2 id="briefTitle"></h2>
+        <p id="briefSubtitle"></p>
+      </div>
+      <button class="close-button" type="button" data-action="close-brief" aria-label="Fermer"></button>
+    </div>
+    <div class="modal-body" id="briefBody"></div>
+  </div>
+</div>
+
+<!-- AUTH MODAL -->
+<div class="modal" id="authModal" aria-hidden="true">
+  <div class="modal-sheet auth-card" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="modal-head">
+      <div class="modal-head-content">
+        <div class="modal-kicker"><i class="live-dot"></i> Espace QUOREMA</div>
+        <h2 id="authTitle">Créer un compte</h2>
+        <p id="authLead">PRO offert pendant 90 jours, sans carte bancaire.</p>
+      </div>
+      <button class="close-button" type="button" data-action="close-auth" aria-label="Fermer"></button>
+    </div>
+    <div class="auth-body" id="authBody"></div>
+  </div>
+</div>
+
+<!-- LEGAL MODAL -->
+<div class="modal" id="legalModal" aria-hidden="true">
+  <div class="modal-sheet" style="width:min(720px,100%)" role="dialog" aria-modal="true" aria-labelledby="legalTitle">
+    <div class="modal-head">
+      <div class="modal-head-content">
+        <div class="modal-kicker"><i class="live-dot"></i> Transparence</div>
+        <h2 id="legalTitle"></h2>
+      </div>
+      <button class="close-button" type="button" data-action="close-legal" aria-label="Fermer"></button>
+    </div>
+    <div class="modal-body legal-content" id="legalBody"></div>
+  </div>
+</div>
+
+<script>
+/* ================= CONFIG ================= */
+var PAYMENTS_ENABLED=false,CHARIOW_URL="";
+var SUPABASE_URL="https://mrgqsrbsxvvkozigkpjo.supabase.co";
+var SUPABASE_KEY="sb_publishable__oVRxMfVP3nHKRRG_Bovtw_NdnGOrWP";
+var AI_BASE="https://text.pollinations.ai/openai",AI_MODEL="openai",AI_TIMEOUT=45000,AI_MAX_SOURCES=6,AI_KEY="";
+var SOURCES=[
+{id:"france24",name:"France 24",group:"France Médias Monde",country:"France",lang:"fr",home:"https://www.france24.com",feed:"https://www.france24.com/fr/rss",desc:"Chaîne internationale française, actualité mondiale."},
+{id:"rfi",name:"RFI",group:"France Médias Monde",country:"France",lang:"fr",home:"https://www.rfi.fr",feed:"https://www.rfi.fr/fr/rss",desc:"Radio France Internationale, forte couverture Afrique et international."},
+{id:"bbc",name:"BBC Monde",group:"BBC",country:"Royaume-Uni",lang:"en",home:"https://www.bbc.com/news/world",feed:"https://feeds.bbci.co.uk/news/world/rss.xml",desc:"Service public britannique, rubrique World."},
+{id:"aljazeera",name:"Al Jazeera",group:"Al Jazeera",country:"Qatar",lang:"en",home:"https://www.aljazeera.com",feed:"https://www.aljazeera.com/xml/rss/all.xml",desc:"Média qatari, angle Moyen-Orient et Sud global."},
+{id:"spiegel",name:"Der Spiegel Intl",group:"Der Spiegel",country:"Allemagne",lang:"en",home:"https://www.spiegel.de/international",feed:"https://www.spiegel.de/international/index.rss",desc:"Édition internationale de l'hebdomadaire allemand."},
+{id:"globalvoices",name:"Global Voices FR",group:"Global Voices",country:"International",lang:"fr",home:"https://fr.globalvoices.org",feed:"https://fr.globalvoices.org/feed",desc:"Réseau de contributeurs citoyens, licence Creative Commons."},
+{id:"conversation",name:"The Conversation FR",group:"The Conversation",country:"International",lang:"fr",home:"https://theconversation.com/fr",feed:"https://theconversation.com/fr/articles.atom",desc:"Analyses de chercheurs, licence Creative Commons."}];
+var PROXIES=[
+function(u){return"https://api.rss2json.com/v1/api.json?count=40&rss_url="+encodeURIComponent(u)},
+function(u){return"https://api.allorigins.win/raw?url="+encodeURIComponent(u)},
+function(u){return"https://corsproxy.io/?"+encodeURIComponent(u)}];
+var STOP=new Set("le la les un une des de du et à a au aux en dans sur pour par avec sans ce cette ces son sa ses leur leurs entre comme selon après avant contre face vers plus moins mais nous vous ils elles ont sont était été être the an of to in on for and or with at from is are be by as that this into after before over more than will what when their about have been news live says said".split(" "));
+var THEMES={Politique:/\b(élection|election|président|president|gouvernement|government|parlement|ministre|minister|vote|parti|party|senate|coalition|opposition)\b/i,International:/\b(ONU|NATO|OTAN|sommet|summit|diplomat|frontière|border|ambassad|sanction|traité|treaty|guerre|war|armée|army|missile|frappe|strike|cessez-le-feu|ceasefire)\b/i,Économie:/\b(économie|economy|inflation|banque|bank|marché|market|bourse|stock|croissance|growth|dette|debt|prix|price|emploi|jobs|commerce|trade|budget|FMI|IMF|tarif|tariff)\b/i,Climat:/\b(climat|climate|inondation|flood|sécheresse|drought|ouragan|hurricane|séisme|earthquake|incendie|wildfire|émission|emission|énergie|energy)\b/i,Tech:/\b(intelligence artificielle|artificial intelligence|IA|AI|tech|numérique|digital|cyber|données|data|Google|Apple|Meta|Microsoft|satellite|espace|space)\b/i,Santé:/\b(santé|health|hôpital|hospital|virus|vaccin|épidémie|epidemic|OMS|WHO|maladie|disease|médical|medical)\b/i,Société:/\b(justice|procès|trial|police|tribunal|court|manifestation|protest|grève|strike|éducation|school|migrant|réfugié|refugee|women|femmes)\b/i,"Culture & sport":/\b(cinéma|film|festival|musique|music|livre|book|art|exposition|musée|museum|football|match|championnat|coupe|olympi|sport)\b/i};
+var AGENCY=/\b(AFP|Reuters|Associated Press|AP Photo|AP|EFE|dpa|Xinhua)\b/i;
+var FUTURE=/\b(devrait|devraient|pourrait|pourraient|prévu|prévue|attendu|attendue|annonce|annoncé|prochain|prochaine|will|expected|plans?|set to|could|may|should|next week|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\b/i;
+var PROFILES={
+"Grand public":{focus:"Explique simplement, sans jargon. Donne du sens concret et réponds à : qu'est-ce que ça change pour une personne ordinaire ?",angle:"clarté et vie quotidienne",stake:"Impact concret sur le quotidien, le pouvoir d'achat, la sécurité ou l'information des citoyens."},
+"Décideur":{focus:"Va droit au but, hiérarchise par importance stratégique. Termine par une recommandation d'action ou de vigilance.",angle:"décision et risque",stake:"Conséquences pour les organisations : risques, opportunités, décisions à anticiper, parties prenantes à surveiller."},
+"Journaliste":{focus:"Sépare rigoureusement faits confirmés, sources et zones à vérifier. Signale les angles morts et les questions ouvertes.",angle:"vérification et angles",stake:"Ce qui est établi, ce qui reste à confirmer, quelles sources manquent, quels angles creuser."},
+"Chercheur / analyste":{focus:"Replace l'événement dans une tendance plus large, identifie causes structurelles et variables à suivre dans le temps.",angle:"causes et tendances de fond",stake:"Dynamiques structurelles, précédents comparables, indicateurs à suivre pour mesurer l'évolution."},
+"Investisseur":{focus:"Identifie les implications économiques, secteurs, acteurs cotés ou marchés exposés, et les signaux de risque ou d'opportunité.",angle:"marchés et exposition",stake:"Secteurs et marchés exposés, signaux de risque, horizons de temps, incertitudes qui pèsent sur la valorisation."}};
+var LEGAL={
+legal:{title:"Mentions légales",html:"<h3>Éditeur</h3><p>QUOREMA est édité par son responsable de publication. Nom, adresse postale et pays seront complétés avant le lancement commercial. Contact : groupatoor@gmail.com.</p><h3>Hébergement</h3><p>Site statique hébergé sur Cloudflare Pages. Comptes et données d'authentification hébergés par Supabase (région Europe).</p><h3>Contenus</h3><p>Les titres, extraits, images et liens affichés proviennent des flux publics des médias cités et restent la propriété de leurs éditeurs. QUOREMA renvoie systématiquement vers l'article original.</p>"},
+privacy:{title:"Confidentialité",html:"<h3>Données collectées</h3><p>Lors de la création d'un compte, seuls votre adresse email et le nom affiché sont enregistrés. Les favoris et préférences d'analyse sont conservés dans votre navigateur.</p><h3>Cookies</h3><p>Aucun cookie publicitaire n'est déposé actuellement. Les seuls éléments stockés servent à maintenir votre session et vos préférences.</p><h3>Vos droits</h3><p>Vous pouvez demander la suppression de votre compte et de vos données à tout moment en écrivant à groupatoor@gmail.com.</p>"}};
+
+/* ================= STATE ================= */
+var ARTICLES=[],TOPICS=[],SRC={},LAST=null,REFRESHING=false;
+var filter="all",theme="all",srcFilter="all",chip="all",layout="list",view="feed";
+var SAVED=JSON.parse(localStorage.getItem("quorema_saved")||"[]");
+var CURRENT=null,AI_MODE="express",AI_BUSY=false,AI_CACHE={},AI_CHAT={},AI_COUNTDOWN=null;
+var AI_PROFILE=localStorage.getItem("quorema_ai_profile")||"Décideur";
+var AI_DEPTH=localStorage.getItem("quorema_ai_depth")||"Approfondi";
+if(!PROFILES[AI_PROFILE])AI_PROFILE="Décideur";
+var REDUCED=matchMedia("(prefers-reduced-motion:reduce)").matches;
+var SB=null,USER=null,AUTH_MODE="signin",AUTH_BUSY=false;
+
+/* ================= HELPERS ================= */
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function att(s){return esc(s).replace(/\s/g,"%20")}
+function txt(id,v){var e=$(id);if(e)e.textContent=v}
+function val(id){var e=$(id);return e?e.value:""}
+function setv(id,v){var e=$(id);if(e)e.value=v}
+function ago(ts){var s=(Date.now()-ts)/1000;if(s<60)return"à l'instant";if(s<3600)return Math.round(s/60)+" min";if(s<86400)return Math.round(s/3600)+" h";return Math.round(s/86400)+" j"}
+function gap(a,b){var s=Math.abs(b-a)/1000;if(s<3600)return Math.round(s/60)+" min";if(s<86400)return Math.round(s/3600)+" h";return Math.round(s/86400)+" j"}
+function toast(msg,kind){var t=$("toast");t.textContent=msg;t.className="toast show "+(kind||"");clearTimeout(t._tm);t._tm=setTimeout(function(){t.classList.remove("show")},3200)}
+function clean(v){if(!v)return"";var d=document.createElement("div");d.innerHTML=String(v);return(d.textContent||"").replace(/\s+/g," ").trim()}
+function detectTheme(t){for(var k in THEMES)if(THEMES[k].test(t))return k;return"Autre"}
+function toks(t){return Array.from(new Set(String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9\s]/g," ").split(/\s+/).filter(function(w){return w.length>3&&!STOP.has(w)})))}
+function sim(a,b){if(!a.length||!b.length)return 0;var sb=new Set(b),c=0;a.forEach(function(w){if(sb.has(w))c++});return c/Math.min(a.length,b.length)}
+function lockBody(){document.body.classList.add("locked")}
+function unlockBody(){if(!document.querySelector(".modal.open")&&!$("menuOverlay").classList.contains("open"))document.body.classList.remove("locked")}
+
+/* ================= FETCH RSS ================= */
+async function refreshAll(manual){
+  if(REFRESHING)return;REFRESHING=true;
+  $("refreshButton").classList.add("spinning");
+  var sets=await Promise.all(SOURCES.map(fetchSource));
+  var cutoff=Date.now()-30*864e5,seen=new Set();
+  ARTICLES=sets.reduce(function(a,b){return a.concat(b)},[]).filter(function(a){return a&&a.title&&a.link&&a.ts>=cutoff}).filter(function(a){var k=a.link.replace(/[?#].*$/,"");if(seen.has(k))return false;seen.add(k);return true}).sort(function(a,b){return b.ts-a.ts});
+  TOPICS=cluster(ARTICLES);LAST=new Date();REFRESHING=false;
+  $("refreshButton").classList.remove("spinning");
+  renderAll();
+  if(manual)toast(ARTICLES.length?ARTICLES.length+" articles synchronisés.":"Aucun flux n'a répondu. Réessayez dans quelques secondes.",ARTICLES.length?"success":"error");
+}
+async function fetchSource(s){
+  for(var i=0;i<PROXIES.length;i++){
+    try{
+      var ctrl=new AbortController(),t=setTimeout(function(){ctrl.abort()},12000);
+      var res=await fetch(PROXIES[i](s.feed),{cache:"no-store",signal:ctrl.signal});clearTimeout(t);
+      if(!res.ok)continue;
+      var items=[];
+      if(i===0){var j=await res.json();if(j.status!=="ok")continue;items=(j.items||[]).map(function(it){return mk(it.title,it.link,it.pubDate,it.description||it.content||"",it.content||it.description||"",it.thumbnail||(it.enclosure&&it.enclosure.link)||"",(it.enclosure&&it.enclosure.type)||"",s,it.author||"","")})}
+      else items=parseXml(await res.text(),s);
+      items=items.filter(Boolean);
+      if(items.length){SRC[s.id]={ok:true,count:items.length,time:Date.now(),items:items};return items}
+    }catch(e){}
+  }
+  SRC[s.id]={ok:false,count:0,time:Date.now(),items:[]};return[];
+}
+function parseXml(text,s){
+  var doc=new DOMParser().parseFromString(text,"text/xml");if(doc.querySelector("parsererror"))return[];
+  return Array.from(doc.querySelectorAll("item,entry")).map(function(n){
+    function g(q){var el=n.getElementsByTagName(q)[0];return el?el.textContent:""}
+    var link=g("link"),ls=Array.from(n.getElementsByTagName("link"));
+    if(ls.length&&ls[0].getAttribute("href")){var alt=ls.find(function(e){return(e.getAttribute("rel")||"alternate")==="alternate"})||ls[0];link=alt.getAttribute("href")}
+    var img="",type="",credit="";
+    var mc=n.getElementsByTagName("media:content")[0]||n.getElementsByTagName("media:thumbnail")[0];
+    if(mc&&mc.getAttribute("url")){img=mc.getAttribute("url");type=mc.getAttribute("type")||mc.getAttribute("medium")||""}
+    var en=n.getElementsByTagName("enclosure")[0];if(!img&&en&&en.getAttribute("url")){img=en.getAttribute("url");type=en.getAttribute("type")||""}
+    var cr=n.getElementsByTagName("media:credit")[0];if(cr)credit=cr.textContent;
+    return mk(g("title"),link,g("pubDate")||g("published")||g("updated")||g("dc:date"),g("description")||g("summary")||"",g("content:encoded")||g("content")||g("description")||"",img,type,s,g("dc:creator")||g("author")||"",credit);
+  });
+}
+function mk(title,link,date,desc,content,img,type,s,author,credit){
+  title=clean(title);link=String(link||"").trim();if(!title||!link)return null;
+  var ts=Date.parse(date)||Date.now(),html=String(content||desc||"");
+  if(!img){var m=html.match(/<img[^>]+src=["']([^"']+)/i);if(m)img=m[1]}
+  if(img){img=img.replace(/^http:\/\//,"https://");if(/ichef\.bbci\.co\.uk/.test(img))img=img.replace(/\/standard\/\d+\//,"/standard/976/").replace(/\/news\/\d+\//,"/news/976/")}
+  if(type&&!/image|video|jpeg|png|webp/i.test(type)&&!/\.(jpe?g|png|webp|gif)(\?|$)/i.test(img))img="";
+  if(!credit){var c=html.match(/©\s*([^<\n]{3,70})/)||html.match(/(AFP|Reuters|AP Photo|Getty Images|EPA)[^<\n]{0,50}/);if(c)credit=clean(c[0])}
+  var text=clean(desc||content).slice(0,750),media=/vid[eé]o|\bwatch\b/i.test(title+" "+text)?"video":"image";
+  return{title:title,link:link,ts:ts,date:new Date(ts),desc:text,img:img||"",credit:clean(credit||""),author:clean(author||""),media:media,source:s,theme:detectTheme(title+" "+text),tk:toks(title+" "+text)};
+}
+
+/* ================= CLUSTER ================= */
+function cluster(items){
+  var cl=[];
+  items.forEach(function(a){
+    var best=null,sc=0;
+    for(var i=0;i<cl.length;i++){var s=sim(a.tk,cl[i].tk);if(s>sc){best=cl[i];sc=s}}
+    if(best&&sc>=0.44){best.items.push(a);best.tk=Array.from(new Set(best.tk.concat(a.tk)))}else cl.push({items:[a],tk:a.tk.slice()});
+  });
+  return cl.map(function(c){
+    c.items.sort(function(a,b){return b.ts-a.ts});
+    var first=c.items[0],visual=c.items.find(function(i){return i.img})||first;
+    var groups=Array.from(new Set(c.items.map(function(i){return i.source.group})));
+    var agency=c.items.some(function(i){return AGENCY.test(i.desc+" "+i.credit+" "+i.author)});
+    var status="single";
+    if(groups.length>=3||(groups.length>=2&&agency))status="confirmed";else if(groups.length>=2)status="cross";
+    return{id:first.link,title:first.title,desc:first.desc,ts:first.ts,date:first.date,img:visual.img,credit:visual.credit,imgSource:visual.source,source:first.source,items:c.items,groups:groups,status:status,agency:agency,theme:first.theme,lang:first.source.lang,media:c.items.some(function(i){return i.media==="video"})?"video":"image"};
+  }).sort(function(a,b){return b.ts-a.ts});
+}
+
+/* ================= RENDER ================= */
+function renderAll(){stats();sideCounts();renderFeed();renderSaved();renderSearch();renderSources();landing()}
+function countUp(id,target){
+  var e=$(id);if(!e)return;var n=parseInt(String(target),10);
+  if(isNaN(n)||REDUCED||!/^\d+$/.test(String(target))){e.textContent=target;return}
+  var start=parseInt(e.textContent,10)||0,t0=performance.now();
+  (function step(now){var p=Math.min(1,(now-t0)/700),v=Math.round(start+(n-start)*(1-Math.pow(1-p,3)));e.textContent=v;if(p<1)requestAnimationFrame(step)})(t0);
+}
+function stats(){
+  var ok=Object.keys(SRC).filter(function(k){return SRC[k].ok}).length;
+  var imgs=ARTICLES.filter(function(a){return a.img}).length;
+  var cross=TOPICS.filter(function(t){return t.status!=="single"}).length;
+  countUp("statArticles",ARTICLES.length);countUp("statImages",imgs);countUp("statTopics",TOPICS.length);
+  txt("statSources",ok+"/"+SOURCES.length);txt("statTime",LAST?LAST.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):"—");
+  countUp("heroArticles",ARTICLES.length);countUp("heroTopics",TOPICS.length);countUp("heroCross",cross);txt("heroSources",ok+"/"+SOURCES.length);
+  var top=TOPICS.find(function(t){return t.status!=="single"})||TOPICS[0];
+  if(top){txt("commandTitle",top.title);txt("commandText",(top.groups.length>1?top.groups.length+" groupes éditoriaux indépendants couvrent ce sujet. ":"Un seul groupe média couvre ce sujet pour le moment. ")+ok+" sources sur "+SOURCES.length+" ont répondu, "+ARTICLES.length+" articles collectés.")}
+  else if(ok===0&&LAST){txt("commandTitle","Aucun article disponible");txt("commandText","Les relais publics sont peut-être saturés. Utilisez le bouton d'actualisation.")}
+}
+function sideCounts(){
+  txt("countAll",TOPICS.length);
+  txt("countConfirmed",TOPICS.filter(function(t){return t.status==="confirmed"}).length);
+  txt("countCross",TOPICS.filter(function(t){return t.status==="cross"}).length);
+  txt("countSingle",TOPICS.filter(function(t){return t.status==="single"}).length);
+  var th={};TOPICS.forEach(function(t){th[t.theme]=(th[t.theme]||0)+1});
+  $("themeFilters").innerHTML='<button class="filter-button '+(theme==="all"?"active":"")+'" type="button" data-theme="all">Tous les thèmes <span class="filter-number">'+TOPICS.length+'</span></button>'+Object.keys(th).sort(function(a,b){return th[b]-th[a]}).map(function(k){return'<button class="filter-button '+(theme===k?"active":"")+'" type="button" data-theme="'+esc(k)+'">'+esc(k)+' <span class="filter-number">'+th[k]+'</span></button>'}).join("");
+  $("sourceFilters").innerHTML='<button class="filter-button '+(srcFilter==="all"?"active":"")+'" type="button" data-source="all">Tous les médias</button>'+SOURCES.map(function(s){return'<button class="filter-button '+(srcFilter===s.id?"active":"")+'" type="button" data-source="'+s.id+'">'+esc(s.name)+' <span class="filter-number">'+((SRC[s.id]||{}).count||0)+'</span></button>'}).join("");
+  var sel=$("searchSource");
+  if(sel.options.length<=1)sel.innerHTML='<option value="">Tous les médias</option>'+SOURCES.map(function(s){return'<option value="'+s.id+'">'+esc(s.name)+'</option>'}).join("");
+}
+function visibleTopics(){
+  var q=val("feedSearch").toLowerCase().trim(),day=Date.now()-864e5;
+  return TOPICS.filter(function(t){
+    return(filter==="all"||t.status===filter)&&(theme==="all"||t.theme===theme)&&(srcFilter==="all"||t.items.some(function(i){return i.source.id===srcFilter}))
+    &&(chip==="all"||(chip==="image"&&t.img)||(chip==="video"&&t.media==="video")||(chip==="24h"&&t.ts>=day)||(chip==="fr"&&t.items.some(function(i){return i.source.lang==="fr"})))
+    &&(!q||(t.title+" "+t.desc+" "+t.items.map(function(i){return i.title}).join(" ")).toLowerCase().indexOf(q)>=0);
+  });
+}
+function renderFeed(){
+  var box=$("feed");box.className="feed "+(layout==="grid"?"grid":"");
+  var list=visibleTopics();
+  if(!list.length){box.innerHTML=LAST?'<div class="empty-state"><h3>Aucun sujet avec ces filtres</h3><p>Élargissez la période, le thème ou le statut.</p><button class="btn ghost small" type="button" data-action="reset-filters">Réinitialiser</button></div>':'<div class="empty-state"><h3>Lecture des flux…</h3><p>Les sujets apparaissent dès qu\'une source répond.</p></div>';return}
+  box.innerHTML=list.slice(0,80).map(function(t,i){return topicCard(t,i)}).join("");
+}
+function statusLabel(t){return t.status==="confirmed"?"Confirmé":t.status==="cross"?"Recoupé":"Source unique"}
+function topicCard(t,i){
+  var saved=SAVED.indexOf(t.id)>=0,srcs=Array.from(new Set(t.items.map(function(x){return x.source.name})));
+  return'<article class="topic-card" style="animation-delay:'+(Math.min(i||0,9)*.045)+'s">'
+  +'<div class="topic-media" data-brief="'+att(t.id)+'">'+(t.img?'<img src="'+att(t.img)+'" alt="" loading="lazy" onerror="imgFail(this)">':'<span class="placeholder-q">Q</span>')+(t.media==="video"?'<span class="media-type">Vidéo</span>':'')+(t.img?'<div class="image-credit">'+esc(t.credit?"© "+t.credit:"Image : "+t.imgSource.name)+'</div>':'')+'</div>'
+  +'<div class="topic-body"><div class="topic-meta"><strong>'+esc(t.source.name)+'</strong><span>·</span><span>'+ago(t.ts)+'</span><span>·</span><span>'+esc(t.theme)+'</span><span class="status '+t.status+'" style="margin-left:auto">'+statusLabel(t)+(t.groups.length>1?" · "+t.groups.length:"")+'</span></div>'
+  +'<h2 class="topic-title"><a href="'+att(t.id)+'" target="_blank" rel="noopener">'+esc(t.title)+'</a></h2>'
+  +(t.desc?'<p class="topic-description">'+esc(t.desc)+'</p>':'')
+  +(t.items.length>1?'<div class="topic-sources">'+srcs.map(function(n){return'<span>'+esc(n)+'</span>'}).join("")+'<span>'+t.items.length+' articles</span></div>':'')
+  +'<div class="topic-actions"><button class="btn primary small" type="button" data-brief="'+att(t.id)+'">AI Press Brief</button><a class="btn ghost small" href="'+att(t.id)+'" target="_blank" rel="noopener">Lire ↗</a><button class="btn ghost small favorite '+(saved?"active":"")+'" type="button" data-save="'+att(t.id)+'">'+(saved?"★ Enregistré":"☆ Enregistrer")+'</button><button class="btn ghost small" type="button" data-share="'+att(t.id)+'">Partager</button></div></div></article>';
+}
+function imgFail(el){var p=el.parentNode;el.remove();var c=p.querySelector(".image-credit");if(c)c.remove();if(!p.querySelector(".placeholder-q"))p.insertAdjacentHTML("beforeend",'<span class="placeholder-q">Q</span>')}
+function renderSaved(){
+  var box=$("savedFeed");box.className="feed "+(layout==="grid"?"grid":"");
+  var list=TOPICS.filter(function(t){return SAVED.indexOf(t.id)>=0});
+  txt("savedTabCount",SAVED.length?"("+SAVED.length+")":"");
+  box.innerHTML=list.length?list.map(function(t,i){return topicCard(t,i)}).join(""):'<div class="empty-state"><h3>Aucun favori</h3><p>Enregistrez un sujet depuis le Live feed.</p><button class="btn primary small" type="button" data-view="feed">Retour au flux</button></div>';
+}
+function renderSearch(){
+  var q=val("globalSearch").toLowerCase().trim(),sid=val("searchSource"),box=$("searchResults");
+  if(!q){box.innerHTML='<div class="empty-state"><h3>Tapez un mot-clé</h3><p>La recherche parcourt '+ARTICLES.length+' articles collectés sur 30 jours.</p></div>';return}
+  var res=ARTICLES.filter(function(a){return(!sid||a.source.id===sid)&&(a.title+" "+a.desc).toLowerCase().indexOf(q)>=0}).slice(0,60);
+  if(!res.length){box.innerHTML='<div class="empty-state"><h3>Aucun résultat pour « '+esc(q)+' »</h3><p>Essayez un nom propre, un pays ou un mot plus court.</p></div>';return}
+  box.innerHTML='<div class="topic-meta" style="margin-bottom:4px">'+res.length+' résultat'+(res.length>1?"s":"")+'</div>'+res.map(function(a){
+    return'<article class="search-result"><div class="result-image">'+(a.img?'<img src="'+att(a.img)+'" alt="" loading="lazy" onerror="this.remove()">':'Q')+'</div><div><h3><a href="'+att(a.link)+'" target="_blank" rel="noopener">'+hl(a.title,q)+'</a></h3><p>'+esc(a.source.name)+' · '+ago(a.ts)+' · '+esc(a.theme)+'</p></div><a class="btn ghost small" href="'+att(a.link)+'" target="_blank" rel="noopener">Lire ↗</a></article>';
+  }).join("");
+}
+function hl(t,q){var i=t.toLowerCase().indexOf(q);if(i<0)return esc(t);return esc(t.slice(0,i))+"<mark>"+esc(t.slice(i,i+q.length))+"</mark>"+esc(t.slice(i+q.length))}
+function renderSources(){
+  $("sourceGrid").innerHTML=SOURCES.map(function(s){
+    var st=SRC[s.id],latest=(st&&st.items||[]).slice(0,3),ok=st&&st.ok;
+    return'<article class="source-card"><div><h3>'+esc(s.name)+'</h3><p>'+esc(s.desc)+'</p><div class="source-tags"><span>'+esc(s.country)+'</span><span>'+esc(s.lang.toUpperCase())+'</span><span>'+((st&&st.count)||0)+' articles</span></div></div>'
+    +'<div style="text-align:right"><div class="health '+(ok?"ok":st?"error":"")+'"><i></i>'+(ok?"En ligne":st?"Indisponible":"Attente")+'</div><a class="btn ghost small" style="margin-top:10px" href="'+att(s.home)+'" target="_blank" rel="noopener">Site ↗</a></div>'
+    +(latest.length?'<div class="latest-list">'+latest.map(function(a){return'<a href="'+att(a.link)+'" target="_blank" rel="noopener">'+esc(a.title.slice(0,95))+'<span>'+ago(a.ts)+'</span></a>'}).join("")+'</div>':'')+'</article>';
+  }).join("");
+}
+function meter(id,v){var e=$(id);if(e)e.style.setProperty("--meter",Math.max(8,Math.round(v))+"%")}
+function landing(){
+  var top=TOPICS.slice(0,3),ok=Object.keys(SRC).filter(function(k){return SRC[k].ok}).length;
+  if(top.length)$("heroFeedPreview").innerHTML=top.map(function(t){return'<div class="frame-row" data-brief="'+att(t.id)+'"><div class="frame-thumb">'+(t.img?'<img src="'+att(t.img)+'" alt="" loading="lazy" onerror="this.remove()">':'Q')+'</div><div><h3>'+esc(t.title)+'</h3><p>'+esc(t.source.name)+' · '+ago(t.ts)+'</p></div><span class="status '+t.status+'">'+(t.status==="confirmed"?"Confirmé":t.status==="cross"?"Recoupé":"Unique")+'</span></div>'}).join("");
+  var cross=TOPICS.find(function(t){return t.status!=="single"});
+  if(cross){txt("crossFrameTitle",cross.title.slice(0,80));txt("crossFrameText",cross.groups.length+" groupes : "+cross.groups.slice(0,3).join(", "));meter("meterOne",Math.min(100,cross.items.length*22));meter("meterTwo",Math.min(100,cross.groups.length*31));meter("meterThree",cross.status==="confirmed"?93:66)}
+  var visual=TOPICS.find(function(t){return t.img});
+  if(visual){$("hyperImage").innerHTML='<img src="'+att(visual.img)+'" alt="" loading="lazy" onerror="this.remove()">';txt("hyperImageCredit",visual.credit?"© "+visual.credit:"Image : "+visual.imgSource.name)}
+  if(TOPICS[0]){txt("aiFrameTitle",TOPICS[0].title.slice(0,78));txt("menuStoryTitle",TOPICS[0].title.slice(0,85));txt("menuStoryText",TOPICS[0].desc.slice(0,170)||"Générez une analyse contextualisée de ce sujet.")}
+  txt("healthFrameTitle",ok+" flux actifs sur "+SOURCES.length);txt("healthFrameText",LAST?"Dernière lecture : "+LAST.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):"Lecture en cours…");meter("meterFour",ok/SOURCES.length*100);meter("meterFive",Math.min(100,ARTICLES.length/2));
+  if(TOPICS.length){var tk=TOPICS.slice(0,10);$("newsTicker").innerHTML=tk.concat(tk).map(function(t){return'<strong>'+esc(t.title.slice(0,65))+'</strong><span>'+esc(t.source.name)+'</span>'}).join("")}
+}
+
+/* ================= ANALYSE LOCALE ================= */
+function analyse(t){
+  var all=t.items,text=all.map(function(i){return i.title+". "+i.desc}).join(" "),sents=[];
+  all.forEach(function(i){(i.desc||"").split(/(?<=[.!?])\s+/).forEach(function(s){s=s.trim();if(s.length>55)sents.push({s:s,src:i.source.name,a:i})})});
+  var freq={};all.forEach(function(i){i.tk.forEach(function(w){freq[w]=(freq[w]||0)+1})});
+  var picked=[],used=[];
+  sents.map(function(o){var ts=toks(o.s);return{obj:o,tks:ts,score:ts.reduce(function(n,w){return n+(freq[w]||0)},0)/Math.sqrt(o.s.length)}}).sort(function(a,b){return b.score-a.score}).forEach(function(o){if(picked.length<6&&!used.some(function(u){return sim(o.tks,u)>.62})){picked.push(o.obj);used.push(o.tks)}});
+  var ents={},m=text.match(/\b[A-ZÀ-Ý][\wÀ-ÿ'’-]{2,}(?:\s+[A-ZÀ-Ý][\wÀ-ÿ'’-]{2,}){0,2}/g)||[];
+  m.forEach(function(e){e=e.trim();if(e.length>3&&!/^(Le|La|Les|Un|Une|Des|The|This|That|After|Before|Selon|Dans|Pour|Avec)$/i.test(e))ents[e]=(ents[e]||0)+1});
+  var entities=Object.keys(ents).map(function(e){return{name:e,n:ents[e]}}).filter(function(e){return e.n>1}).sort(function(a,b){return b.n-a.n}).slice(0,12);
+  var unique=all.map(function(i){var others=all.filter(function(x){return x!==i}).reduce(function(a,x){return a.concat(x.tk)},[]);return{src:i.source.name,words:i.tk.filter(function(w){return others.indexOf(w)<0&&w.length>5}).slice(0,6)}}).filter(function(o){return o.words.length});
+  var future=all.filter(function(i){return FUTURE.test(i.title+" "+i.desc)}).slice(0,4);
+  var conf=Math.min(96,30+t.groups.length*18+Math.min(all.length,6)*4+(t.agency?10:0));
+  return{picked:picked,entities:entities,unique:unique,future:future,first:all[all.length-1],last:all[0],conf:conf,keys:Object.keys(freq).sort(function(a,b){return freq[b]-freq[a]}).slice(0,12)};
+}
+
+/* ================= BRIEF MODAL ================= */
+function openBrief(id){
+  var t=TOPICS.find(function(x){return x.id===id});if(!t)return;
+  CURRENT=t;AI_MODE="express";
+  txt("briefTitle",t.title);
+  txt("briefSubtitle",t.source.name+" · "+t.date.toLocaleString("fr-FR",{dateStyle:"long",timeStyle:"short"})+" · "+t.items.length+" article"+(t.items.length>1?"s":"")+" · "+t.groups.length+" groupe"+(t.groups.length>1?"s":"")+" média");
+  $("briefBody").innerHTML=buildBrief(t);
+  openModal("briefModal");
+  setTimeout(function(){restoreAI();renderChat(t);runPressBrief("express",false)},80);
+}
+function buildBrief(t){
+  var a=analyse(t);
+  var statusText=t.status==="confirmed"?"Trois groupes indépendants ou davantage convergent sur cet événement.":t.status==="cross"?"Deux groupes éditoriaux indépendants couvrent cet événement.":"Un seul groupe éditorial couvre ce sujet dans les flux actuellement collectés.";
+  var h="";
+  if(t.img)h+='<div class="brief-image"><img src="'+att(t.img)+'" alt="" onerror="this.parentElement.remove()"><div class="image-credit">'+esc(t.credit?"© "+t.credit:"Image : "+t.imgSource.name)+'</div></div>';
+  h+='<section class="brief-section"><h3>L\'essentiel</h3><p class="brief-lead">'+esc(t.title)+'</p><p class="brief-text" style="margin-top:10px">'+esc(t.desc||"Le flux ne fournit pas de résumé détaillé. Consultez les sources ci-dessous.")+'</p></section>';
+  if(a.picked.length)h+='<section class="brief-section"><h3>Éléments extraits des publications</h3><ul class="brief-list">'+a.picked.map(function(o){return'<li><span>'+esc(o.s)+' <strong>— '+esc(o.src)+'</strong></span></li>'}).join("")+'</ul></section>';
+  h+='<section class="brief-section"><h3>Niveau de recoupement</h3><div class="brief-card" style="display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center"><div style="width:70px;height:70px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--green) '+a.conf+'%,#e2e9e2 0)"><div style="width:56px;height:56px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:900;font-size:12px">'+a.conf+'%</div></div><p><strong>'+esc(statusText)+'</strong><br>Groupes : '+esc(t.groups.join(", "))+(t.agency?". Une agence de presse est citée dans les extraits.":".")+'</p></div></section>';
+  if(a.unique.length>1)h+='<section class="brief-section"><h3>Angles distinctifs</h3><div class="brief-grid">'+a.unique.slice(0,4).map(function(o){return'<div class="brief-card"><b>'+esc(o.src)+'</b><p>'+esc(o.words.join(", "))+'.</p></div>'}).join("")+'</div></section>';
+  if(a.entities.length)h+='<section class="brief-section"><h3>Acteurs et lieux fréquents</h3><div class="topic-sources">'+a.entities.map(function(e){return'<span>'+esc(e.name)+' · '+e.n+'</span>'}).join("")+'</div></section>';
+  if(t.items.length>1)h+='<section class="brief-section"><h3>Chronologie</h3><div class="brief-grid"><div class="brief-card"><b>Première publication</b><p>'+esc(a.first.source.name)+' · '+a.first.date.toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short"})+'</p></div><div class="brief-card"><b>Dernière publication</b><p>'+esc(a.last.source.name)+' · '+a.last.date.toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short"})+'</p></div></div><p class="brief-text" style="margin-top:8px">Écart : '+gap(a.first.ts,a.last.ts)+'.</p></section>';
+  h+=aiSuite();
+  h+='<section class="brief-section"><h3>Sources du dossier ('+t.items.length+')</h3><div style="display:grid;gap:8px">'+t.items.map(function(i,n){return'<article class="brief-card"><div style="display:flex;justify-content:space-between;gap:10px;font-size:8px;font-weight:900;color:var(--gray);margin-bottom:5px"><span>[S'+(n+1)+'] '+esc(i.source.name)+' · '+esc(i.source.country)+'</span><span>'+ago(i.ts)+'</span></div><b style="font-size:12px;line-height:1.35">'+esc(i.title)+'</b>'+(i.desc?'<p>'+esc(i.desc.slice(0,300))+(i.desc.length>300?"…":"")+'</p>':'')+'<a href="'+att(i.link)+'" target="_blank" rel="noopener" style="display:inline-block;margin-top:6px;font-size:9px;font-weight:900;color:var(--blue)">Lire l\'article original ↗</a></article>'}).join("")+'</div></section>';
+  h+='<div class="topic-actions"><button class="btn primary small" type="button" data-action="print">Imprimer / PDF</button><button class="btn ghost small" type="button" data-share="'+att(t.id)+'">Partager</button><button class="btn ghost small favorite '+(SAVED.indexOf(t.id)>=0?"active":"")+'" type="button" data-save="'+att(t.id)+'">'+(SAVED.indexOf(t.id)>=0?"★ Enregistré":"☆ Enregistrer")+'</button><button class="btn ghost small" type="button" data-action="close-brief">Fermer</button></div>';
+  h+='<p style="margin:0;padding-top:12px;border-top:1px solid var(--line);color:var(--gray);font-size:8px;line-height:1.55">Les titres, extraits et images proviennent des flux publics des médias cités. Les analyses QUOREMA sont indicatives.</p>';
+  return h;
+}
+function aiSuite(){
+  var profOpts=Object.keys(PROFILES).map(function(p){return'<option '+(AI_PROFILE===p?'selected':'')+'>'+esc(p)+'</option>'}).join('');
+  var depOpts=['Standard','Approfondi','Expert'].map(function(d){return'<option '+(AI_DEPTH===d?'selected':'')+'>'+esc(d)+'</option>'}).join('');
+  return'<section class="ai-panel"><div class="ai-head"><div class="ai-title"><div class="ai-icon">Q</div><div><h3>AI Press Brief</h3><p>Synthèse adaptée au profil choisi. Changez de profil ou de profondeur pour une lecture différente.</p></div></div><div><span class="status confirmed" id="aiState">Prêt</span> <button class="btn primary small" type="button" data-action="regenerate">↻ Régénérer</button></div></div>'
+  +'<div class="ai-controls"><div class="ai-modes"><button class="ai-mode active" type="button" id="mode-express" data-ai-mode="express">Résumé express</button><button class="ai-mode" type="button" id="mode-complete" data-ai-mode="complete">Analyse complète</button></div>'
+  +'<div class="ai-selects"><select class="select" id="aiProfile">'+profOpts+'</select><select class="select" id="aiDepth">'+depOpts+'</select></div></div>'
+  +'<div class="ai-result" id="aiResult"><div class="loading-box"><div><div class="loader"></div><b>Préparation du briefing</b><p>L\'IA lit les sources et construit une analyse personnalisée.</p></div></div></div>'
+  +'<div class="topic-sources" id="aiLegend" style="padding:13px 18px;border-top:1px solid var(--line);background:#f7faf7"></div></section>'
+  +'<section class="ask-panel"><h3>AI Explain</h3><p>Posez une question libre ou choisissez un angle rapide. Les réponses s\'appuient uniquement sur les sources du dossier.</p>'
+  +'<div class="quick-prompts">'
+  +'<button class="quick-prompt" type="button" data-prompt="Explique-moi ce dossier comme si je le découvrais">Explique-moi</button>'
+  +'<button class="quick-prompt" type="button" data-prompt="Pourquoi cette actualité est-elle importante ?">Pourquoi c\'est important</button>'
+  +'<button class="quick-prompt" type="button" data-prompt="Que s\'est-il passé avant pour en arriver là ?">Ce qui s\'est passé avant</button>'
+  +'<button class="quick-prompt" type="button" data-prompt="Quelles sont les conséquences possibles ?">Conséquences possibles</button>'
+  +'<button class="quick-prompt" type="button" data-prompt="Que surveiller dans les prochains jours ?">À surveiller</button>'
+  +'<button class="quick-prompt" type="button" data-prompt="Quelles sont les divergences entre les médias ?">Divergences entre médias</button></div>'
+  +'<div class="ask-row"><textarea id="askText" placeholder="Posez votre question sur ce dossier… (Ctrl+Entrée pour envoyer)"></textarea><button class="btn primary small" type="button" data-action="ask">Demander</button></div>'
+  +'<div class="chat" id="chat"></div></section>';
+}
+function restoreAI(){
+  var p=$("aiProfile"),d=$("aiDepth");
+  if(p){p.value=AI_PROFILE;p.onchange=function(){AI_PROFILE=PROFILES[p.value]?p.value:"Décideur";localStorage.setItem("quorema_ai_profile",AI_PROFILE);AI_CACHE={};runPressBrief(AI_MODE,true)}}
+  if(d){d.value=AI_DEPTH;d.onchange=function(){AI_DEPTH=d.value;localStorage.setItem("quorema_ai_depth",AI_DEPTH);AI_CACHE={};runPressBrief(AI_MODE,true)}}
+  var ta=$("askText");if(ta)ta.onkeydown=function(e){if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();askAI()}};
+  setAITab(AI_MODE);
+}
+function setAITab(m){["express","complete"].forEach(function(k){var e=$("mode-"+k);if(e)e.classList.toggle("active",k===m)})}
+function setAIState(label,busy){var e=$("aiState");if(!e)return;e.textContent=label;e.className="status "+(busy?"cross":"confirmed")}
+function legend(t){var el=$("aiLegend");if(el)el.innerHTML=t.items.map(function(i,n){return'<a href="'+att(i.link)+'" target="_blank" rel="noopener"><span style="background:#fff;border:1px solid var(--line)"><b style="color:var(--blue)">[S'+(n+1)+']</b> '+esc(i.source.name)+'</span></a>'}).join("")}
+
+/* ================= AI ================= */
+function context(t){return t.items.slice(0,AI_MAX_SOURCES).map(function(i,n){var d=i.date.toISOString().slice(0,16).replace("T"," ");return"[S"+(n+1)+"] "+i.source.name+" ("+i.source.country+", "+i.source.lang+"), "+d+"\nTitre : "+i.title+(i.desc?"\nExtrait : "+i.desc.slice(0,420):"")}).join("\n\n")}
+function pressPrompt(t,mode){
+  var p=PROFILES[AI_PROFILE]||PROFILES["Décideur"],ctx=context(t);
+  var depth=AI_DEPTH==="Expert"?"Longueur : 900 à 1 200 mots.":AI_DEPTH==="Approfondi"?"Longueur : 600 à 900 mots.":"Longueur : 350 à 500 mots.";
+  var struct=mode==="complete"?"Structure obligatoire en <h4> :\n1. L'essentiel en trois phrases.\n2. Chronologie datée avec [S?].\n3. Acteurs clés et leur rôle.\n4. Ce que les sources confirment [S?].\n5. Ce qui diverge ou reste à vérifier.\n6. Pour vous ("+AI_PROFILE+") : "+p.stake+"\n7. Trois scénarios possibles.\n8. À surveiller cette semaine.":"Structure obligatoire en <h4> :\n1. L'essentiel en deux ou trois phrases.\n2. Pourquoi c'est important pour vous ("+AI_PROFILE+") : "+p.stake+"\n3. Ce que disent les sources [S?].\n4. Ce qu'il reste à vérifier.\n5. À surveiller.";
+  return"Tu es un analyste senior de QUOREMA. Tu rédiges un AI Press Brief personnalisé.\n\nPROFIL : "+AI_PROFILE+". Angle : "+p.angle+". Ton : "+p.focus+" Profondeur : "+AI_DEPTH+". "+depth+"\n\nSUJET : "+t.title+"\n\nSOURCES ("+t.items.length+" articles, "+t.groups.length+" groupes : "+t.groups.join(", ")+") :\n"+ctx+"\n\nRÈGLES :\n— Appuie-toi uniquement sur les sources fournies.\n— Cite chaque affirmation avec [S1], [S2]…\n— Distingue faits recoupés, éléments à source unique, hypothèses.\n— Si une info manque, dis-le.\n— HTML simple : <h4>, <p>, <ul>, <li>, <strong>. Pas de markdown.\n— Commence directement par le premier <h4>.\n\n"+struct;
+}
+async function callAI(prompt){
+  if(prompt.length>14000)prompt=prompt.slice(0,14000);
+  var ctrl=new AbortController(),to=setTimeout(function(){ctrl.abort()},AI_TIMEOUT);
+  var headers={"Content-Type":"application/json"};if(AI_KEY)headers.Authorization="Bearer "+AI_KEY;
+  try{
+    var r=await fetch(AI_BASE,{method:"POST",headers:headers,cache:"no-store",signal:ctrl.signal,body:JSON.stringify({model:AI_MODEL,private:true,referrer:"quorema",messages:[{role:"user",content:prompt}]})});
+    clearTimeout(to);
+    if(r.status===402||r.status===429){var w=parseInt(r.headers.get("Retry-After")||"45",10);var e=new Error("rate");e.wait=isNaN(w)?45:w;throw e}
+    if(!r.ok)throw new Error("http"+r.status);
+    var out=await r.text();
+    try{var j=JSON.parse(out);if(j.choices&&j.choices[0])out=j.choices[0].message&&j.choices[0].message.content?j.choices[0].message.content:j.choices[0].text||out}catch(pe){}
+    return cleanAI(out);
+  }catch(err){clearTimeout(to);throw err}
+}
+function cleanAI(s){return String(s||"").replace(/```html?/gi,"").replace(/```/g,"").replace(/<\/?(html|body|head|style|script|meta|link|title|doctype)[^>]*>/gi,"").replace(/\[S(\d+)\]/g,'<span class="citation">[S$1]</span>').trim()}
+function good(x){if(!x)return false;var p=x.replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim();return p.length>=180&&!/je ne peux pas|i cannot|as an ai|error/i.test(p.slice(0,120))}
+function aiHTML(html,local){var el=$("aiResult");if(!el)return;el.innerHTML='<div class="ai-copy">'+(local?'<span class="ai-tag">Analyse locale QUOREMA</span>':'<span class="ai-tag">Briefing IA · '+esc(AI_PROFILE)+' · '+esc(AI_DEPTH)+'</span>')+html+'</div>'}
+async function runPressBrief(mode,force){
+  if(!CURRENT||AI_BUSY)return;AI_MODE=mode;legend(CURRENT);setAITab(mode);
+  var key=CURRENT.id+"|"+mode+"|"+AI_PROFILE+"|"+AI_DEPTH;
+  if(!force&&AI_CACHE[key]){aiHTML(AI_CACHE[key],false);setAIState("Prêt",false);return}
+  AI_BUSY=true;setAIState("Génération…",true);
+  var el=$("aiResult");if(el)el.innerHTML='<div class="loading-box"><div><div class="loader"></div><b>Analyse en cours</b><p>Profil : '+esc(AI_PROFILE)+'. Profondeur : '+esc(AI_DEPTH)+'.</p></div></div>';
+  try{var out=await callAI(pressPrompt(CURRENT,mode));if(!good(out))throw new Error("generic");AI_CACHE[key]=out;aiHTML(out,false);setAIState("Prêt",false)}
+  catch(e){
+    aiHTML(fallbackBrief(CURRENT,mode),true);
+    if(e&&e.message==="rate"){
+      var wait=e.wait||45;setAIState("Limite atteinte",false);
+      var copy=document.querySelector("#aiResult .ai-copy");
+      if(copy)copy.insertAdjacentHTML("beforeend",'<div class="local-notice" style="margin:14px 0 0">Service IA gratuit saturé. Nouvelle tentative dans <b id="aiCountdown">'+wait+'</b> s.</div>');
+      if(AI_COUNTDOWN)clearInterval(AI_COUNTDOWN);
+      AI_COUNTDOWN=setInterval(function(){wait--;txt("aiCountdown",wait);if(wait<=0){clearInterval(AI_COUNTDOWN);AI_COUNTDOWN=null;AI_BUSY=false;runPressBrief(AI_MODE,true)}},1000);
+    }else setAIState("Analyse locale",false);
+  }
+  AI_BUSY=false;
+}
+function fallbackBrief(t,mode){
+  var a=analyse(t);
+  function cite(i){return'<span class="citation">[S'+(t.items.indexOf(i)+1)+']</span>'}
+  var lead=t.title+". "+(t.desc||"");
+  var facts=a.picked.slice(0,mode==="complete"?6:4).map(function(o){return'<li>'+esc(o.s)+' '+cite(o.a)+'</li>'}).join("");
+  var conv=t.groups.length>1?"<li>"+t.groups.length+" groupes éditoriaux ("+esc(t.groups.join(", "))+") couvrent le sujet, statut <strong>"+(t.status==="confirmed"?"Confirmé":"Recoupé")+"</strong>.</li>":"<li>Un seul groupe éditorial couvre ce sujet.</li>";
+  var div=a.unique.slice(0,3).map(function(o){return"<li><strong>"+esc(o.src)+"</strong> met davantage en avant : "+esc(o.words.join(", "))+".</li>"}).join("");
+  var future=a.future.length?a.future.slice(0,3).map(function(i){return'<li>'+esc(i.title)+' '+cite(i)+'</li>'}).join(""):"<li>Aucune échéance explicite dans les extraits.</li>";
+  var persona="";
+  if(AI_PROFILE==="Grand public")persona='<h4>Ce que cela change concrètement</h4><ul><li>Plusieurs médias '+(t.groups.length>1?'convergent':'ne sont pas encore représentés en nombre')+' sur cet événement.</li><li>Vérifiez dans au moins deux sources avant de relayer.</li></ul>';
+  else if(AI_PROFILE==="Décideur")persona='<h4>Pour vous, décideur</h4><ul><li><strong>Risque :</strong> '+(t.status==="single"?"information non recoupée, attendre une deuxième source.":"sujet recoupé par "+t.groups.length+" groupes, interprétations pouvant diverger.")+'</li><li><strong>Parties prenantes :</strong> '+esc(a.entities.slice(0,4).map(function(e){return e.name}).join(", ")||"à identifier")+'.</li><li><strong>Horizon :</strong> revenir dans 24 à 48 h.</li></ul>';
+  else if(AI_PROFILE==="Journaliste")persona='<h4>Pour vous, journaliste</h4><ul><li><strong>Angles couverts :</strong> '+esc(t.groups.join(", "))+'.</li><li><strong>À sourcer :</strong> chiffres, citations et causalités avec un document primaire.</li><li><strong>Angle distinct :</strong> '+(a.unique[0]?esc(a.unique[0].src)+" — "+esc(a.unique[0].words.join(", ")):"aucun angle lexical suffisamment distinct")+'.</li></ul>';
+  else if(AI_PROFILE==="Chercheur / analyste")persona='<h4>Pour vous, chercheur</h4><ul><li><strong>Cadre :</strong> thématique « '+esc(t.theme)+' », à mesurer sur plusieurs semaines.</li><li><strong>Mots-clés à suivre :</strong> '+esc(a.keys.slice(0,6).join(", "))+'.</li></ul>';
+  else persona='<h4>Pour vous, investisseur</h4><ul><li><strong>Acteurs exposés :</strong> '+esc(a.entities.slice(0,5).map(function(e){return e.name}).join(", ")||"aucun acteur économique dominant identifiable")+'.</li><li><strong>Signal :</strong> '+(t.status==="single"?"faible, non recoupé.":"repris par "+t.groups.length+" groupes éditoriaux.")+'</li></ul>';
+  var base='<h4>L\'essentiel</h4><p>'+esc(lead.slice(0,460))+' '+cite(t.items[0])+'</p><h4>Ce que disent les sources</h4><ul>'+(facts||"<li>Extraits trop courts. Consultez les articles d'origine.</li>")+'</ul>'+persona+'<h4>Convergences et divergences</h4><ul>'+conv+div+'</ul><h4>À surveiller</h4><ul>'+future+'<li>Arrivée d\'une source primaire ou d\'une confirmation officielle.</li></ul>';
+  if(mode==="express")return base;
+  return'<h4>L\'essentiel</h4><p>'+esc(lead.slice(0,520))+' '+cite(t.items[0])+'</p>'
+  +'<h4>Chronologie</h4><ul><li>Première : <strong>'+esc(a.first.source.name)+'</strong>, '+a.first.date.toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short"})+' '+cite(a.first)+'</li><li>Dernière : <strong>'+esc(a.last.source.name)+'</strong>, '+a.last.date.toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short"})+' '+cite(a.last)+'</li><li>Écart : '+gap(a.first.ts,a.last.ts)+'.</li></ul>'
+  +'<h4>Acteurs dominants</h4><ul>'+(a.entities.slice(0,8).map(function(e){return'<li><strong>'+esc(e.name)+'</strong> : '+e.n+' occurrences.</li>'}).join("")||"<li>Aucun acteur dominant.</li>")+'</ul>'
+  +'<h4>Ce que les sources confirment</h4><ul>'+(facts||"<li>Extraits trop courts.</li>")+'</ul><h4>Divergences</h4><ul>'+conv+(div||"<li>Aucune divergence lexicale nette.</li>")+'</ul>'+persona
+  +'<h4>Trois scénarios</h4><ul><li><strong>Consolidation :</strong> d\'autres groupes reprennent le sujet et une source primaire confirme.</li><li><strong>Stagnation :</strong> aucun relais indépendant supplémentaire.</li><li><strong>Révision :</strong> un document contredit un élément clé du récit initial.</li></ul>'
+  +'<h4>À surveiller</h4><ul>'+future+'<li>Nouveaux groupes éditoriaux sur le sujet.</li><li>Publication d\'un communiqué ou document officiel.</li></ul>';
+}
+function renderChat(t){var h=AI_CHAT[t.id]||[],chat=$("chat");if(!chat)return;chat.innerHTML=h.map(function(m){return'<div class="message '+m.role+'"><div class="message-label">'+(m.role==="user"?"Vous · "+esc(AI_PROFILE):"QUOREMA")+'</div>'+m.html+'</div>'}).join("")}
+function addMsg(role,html){if(!CURRENT)return;AI_CHAT[CURRENT.id]=AI_CHAT[CURRENT.id]||[];AI_CHAT[CURRENT.id].push({role:role,html:html});renderChat(CURRENT);var c=$("chat");if(c&&c.lastElementChild)c.lastElementChild.scrollIntoView({behavior:REDUCED?"auto":"smooth",block:"nearest"})}
+function replaceLastBot(html){var arr=AI_CHAT[CURRENT.id]||[];for(var i=arr.length-1;i>=0;i--)if(arr[i].role==="ai"){arr[i].html=html;break}renderChat(CURRENT)}
+async function askAI(q){
+  if(!CURRENT||AI_BUSY)return;
+  q=(q||val("askText")).trim();if(!q){toast("Écrivez une question ou choisissez un angle rapide.");return}
+  setv("askText","");addMsg("user","<p>"+esc(q)+"</p>");AI_BUSY=true;addMsg("ai",'<p><span class="loader" style="width:14px;height:14px;border-width:2px;display:inline-block;vertical-align:middle;margin:0 6px 0 0"></span>Analyse en cours…</p>');
+  var p=PROFILES[AI_PROFILE]||PROFILES["Décideur"];
+  var prompt="Tu es QUOREMA AI Explain. Profil lecteur : « "+AI_PROFILE+" ». Angle : "+p.angle+". "+p.stake+" Profondeur : "+AI_DEPTH+".\n\nQUESTION : "+q+"\n\nSUJET : "+CURRENT.title+"\n\nSOURCES :\n"+context(CURRENT)+"\n\nRÈGLES :\n— Sources uniquement. Cite [S1],[S2]…\n— Distingue faits recoupés, source unique, hypothèse.\n— Si absent des sources, dis-le.\n— Adapte au profil « "+AI_PROFILE+" ».\n— Longueur : 180 à 400 mots.\n— HTML : <p>,<ul>,<li>,<strong> uniquement.";
+  try{var out=await callAI(prompt);if(!good(out))throw new Error("generic");replaceLastBot(out)}
+  catch(e){if(e&&e.message==="rate")replaceLastBot('<p>Service saturé. Réponse locale :</p>'+fallbackAnswer(CURRENT,q)+'<div class="local-notice" style="margin:10px 0 0">Réessayez dans '+(e.wait||45)+' s.</div>');else replaceLastBot(fallbackAnswer(CURRENT,q))}
+  AI_BUSY=false;
+}
+function fallbackAnswer(t,q){
+  var a=analyse(t),low=q.toLowerCase();
+  function cite(i){return'<span class="citation">[S'+(t.items.indexOf(i)+1)+']</span>'}
+  if(/import|pourquoi|enjeu/.test(low))return'<p>'+t.groups.length+' groupe'+(t.groups.length>1?'s éditoriaux indépendants couvrent':' couvre')+' ce sujet, statut <strong>'+statusLabel(t)+'</strong>.</p><p>Enjeu pour votre profil : '+esc((PROFILES[AI_PROFILE]||PROFILES["Décideur"]).stake)+'</p>';
+  if(/avant|contexte|hist/.test(low))return'<p>Couverture collectée du '+a.first.date.toLocaleDateString("fr-FR")+' ('+esc(a.first.source.name)+' '+cite(a.first)+') au '+a.last.date.toLocaleDateString("fr-FR")+' ('+esc(a.last.source.name)+' '+cite(a.last)+').</p><p>L\'historique antérieur n\'est pas fourni par les flux RSS.</p>';
+  if(/cons[eé]quence|impact|suite/.test(low))return'<p>Trois suites possibles :</p><ul><li><strong>Consolidation :</strong> d\'autres groupes confirment.</li><li><strong>Stagnation :</strong> aucun relais supplémentaire.</li><li><strong>Révision :</strong> un document contredit le récit initial.</li></ul>';
+  if(/divergen|contradi|diff/.test(low))return'<p>Angles les plus distinctifs :</p><ul>'+(a.unique.slice(0,4).map(function(o){return'<li><strong>'+esc(o.src)+'</strong> : '+esc(o.words.join(", "))+'.</li>'}).join("")||'<li>Aucun angle distinctif net.</li>')+'</ul>';
+  if(/surveil|prochain|semaine/.test(low))return'<p>Signaux à suivre :</p><ul>'+(a.future.length?a.future.slice(0,3).map(function(i){return'<li>'+esc(i.title)+' '+cite(i)+'</li>'}).join(""):'<li>Aucune échéance explicite.</li>')+'<li>Arrivée d\'un nouveau groupe éditorial.</li><li>Publication d\'un document officiel.</li></ul>';
+  return'<p>Éléments clés des '+t.items.length+' articles collectés :</p><ul>'+a.picked.slice(0,5).map(function(o){return'<li>'+esc(o.s)+' '+cite(o.a)+'</li>'}).join("")+'</ul>';
+}
+
+/* ================= MODALS ================= */
+function openModal(id){var m=$(id);m.classList.add("open");m.setAttribute("aria-hidden","false");lockBody();setTimeout(function(){var c=m.querySelector(".close-button");if(c)c.focus({preventScroll:true})},120)}
+function closeModal(id){var m=$(id);if(!m.classList.contains("open"))return;m.classList.remove("open");m.setAttribute("aria-hidden","true");if(id==="briefModal"&&AI_COUNTDOWN){clearInterval(AI_COUNTDOWN);AI_COUNTDOWN=null}setTimeout(unlockBody,340)}
+function openLegal(key){var l=LEGAL[key];if(!l)return;txt("legalTitle",l.title);$("legalBody").innerHTML=l.html;openModal("legalModal")}
+function openMenu(){var m=$("menuOverlay");m.classList.add("open");m.setAttribute("aria-hidden","false");lockBody()}
+function closeMenu(){var m=$("menuOverlay");m.classList.remove("open");m.setAttribute("aria-hidden","true");setTimeout(unlockBody,380)}
+
+/* ================= NAVIGATION ================= */
+var NAV_LOCK=false;
+function progress(){var p=$("routeProgress");p.classList.remove("running");void p.offsetWidth;p.classList.add("running")}
+function wipe(cb){
+  var w=$("routeWipe");
+  if(REDUCED||!window.gsap){cb();return Promise.resolve()}
+  return new Promise(function(res){
+    gsap.timeline({onComplete:res})
+      .to(w,{y:"0%",duration:.42,ease:"power3.inOut"})
+      .add(function(){cb()})
+      .to(w,{y:"-101%",duration:.5,ease:"power3.inOut",delay:.08})
+      .set(w,{y:"101%"});
+  });
+}
+function openApp(v,pushUrl){
+  if(NAV_LOCK)return Promise.resolve();
+  if(!$("app").classList.contains("hidden")){showView(v||"feed",pushUrl);return Promise.resolve()}
+  NAV_LOCK=true;progress();closeMenu();
+  return wipe(function(){
+    $("landing").classList.add("hidden");$("app").classList.remove("hidden");
+    activateView(v||"feed");window.scrollTo(0,0);
+    if(!TOPICS.length&&!REFRESHING)refreshAll(false);
+    if(pushUrl!==false)history.pushState({page:"app",view:view},"","#app/"+view);
+    animateAppEntry();
+  }).then(function(){NAV_LOCK=false});
+}
+function closeApp(pushUrl){
+  if(NAV_LOCK)return Promise.resolve();
+  if($("app").classList.contains("hidden")){window.scrollTo({top:0,behavior:REDUCED?"auto":"smooth"});return Promise.resolve()}
+  NAV_LOCK=true;progress();closeMenu();
+  return wipe(function(){
+    $("app").classList.add("hidden");$("landing").classList.remove("hidden");window.scrollTo(0,0);
+    if(pushUrl!==false)history.pushState({page:"landing"},"",location.pathname+location.search);
+    if(window.ScrollTrigger)ScrollTrigger.refresh();
+  }).then(function(){NAV_LOCK=false});
+}
+function activateView(v){
+  var list=["feed","search","saved","sources"];view=list.indexOf(v)>=0?v:"feed";
+  list.forEach(function(n){var p=$("view-"+n);p.classList.toggle("hidden",n!==view);if(n===view){p.classList.remove("view");void p.offsetWidth;p.classList.add("view")}});
+  document.querySelectorAll(".app-tab").forEach(function(t){t.classList.toggle("active",t.dataset.view===view)});
+  if(view==="search")setTimeout(function(){$("globalSearch").focus({preventScroll:true})},250);
+  if(view==="saved")renderSaved();
+}
+function showView(v,pushUrl){if(view===v&&!$("app").classList.contains("hidden"))return;progress();activateView(v);if(pushUrl!==false)history.pushState({page:"app",view:view},"","#app/"+view)}
+function animateAppEntry(){
+  if(!window.gsap||REDUCED)return;
+  gsap.from(".command-card",{y:24,opacity:0,duration:.6,ease:"power3.out"});
+  gsap.from(".app-stat",{y:16,opacity:0,duration:.5,stagger:.06,ease:"power3.out",delay:.1});
+  gsap.from(".side-panel",{x:-16,opacity:0,duration:.5,stagger:.08,ease:"power3.out",delay:.1});
+}
+function scrollToSection(id){
+  var go=function(){var el=$(id);if(el){el.scrollIntoView({behavior:REDUCED?"auto":"smooth",block:"start"});history.replaceState({page:"landing"},"","#"+id)}};
+  closeMenu();
+  if(!$("app").classList.contains("hidden"))closeApp().then(function(){setTimeout(go,60)});else go();
+}
+async function openTopBrief(){
+  closeMenu();
+  var t=TOPICS.find(function(x){return x.status!=="single"})||TOPICS[0];
+  if(!t){toast("Les flux ne sont pas encore chargés. Réessayez dans quelques secondes.");if(!TOPICS.length&&!REFRESHING)refreshAll(false);return}
+  if($("app").classList.contains("hidden"))await openApp("feed");
+  openBrief(t.id);
+}
+function toggleSave(id,btn){
+  var i=SAVED.indexOf(id),added=i<0;
+  if(added){SAVED.push(id);toast("Ajouté aux favoris","success")}else{SAVED.splice(i,1);toast("Retiré des favoris")}
+  localStorage.setItem("quorema_saved",JSON.stringify(SAVED));
+  renderFeed();renderSaved();
+  document.querySelectorAll('[data-save="'+CSS.escape(att(id))+'"]').forEach(function(b){b.classList.toggle("active",added);b.textContent=added?"★ Enregistré":"☆ Enregistrer"});
+}
+function shareTopic(id){
+  var t=TOPICS.find(function(x){return x.id===id});if(!t)return;
+  var text=t.title+" via QUOREMA";
+  if(navigator.share)navigator.share({title:"QUOREMA — "+t.title,text:text,url:t.id}).catch(function(){});
+  else if(navigator.clipboard)navigator.clipboard.writeText(t.id+" — "+text).then(function(){toast("Lien copié","success")}).catch(function(){toast("Copie impossible : "+t.id)});
+  else toast(t.id);
+}
+function resetFilters(){filter="all";theme="all";srcFilter="all";chip="all";setv("feedSearch","");document.querySelectorAll("[data-status]").forEach(function(b){b.classList.toggle("active",b.dataset.status==="all")});document.querySelectorAll(".chip").forEach(function(b){b.classList.toggle("active",b.dataset.chip==="all")});sideCounts();renderFeed()}
+function goPro(){if(!PAYMENTS_ENABLED||!CHARIOW_URL){toast("QUOREMA PRO ouvrira après validation juridique. L'accès est déjà offert 90 jours à l'inscription.");return}location.href=CHARIOW_URL}
+
+/* ================= AUTH ================= */
+function initSupabase(){
+  if(SB||!window.supabase||!window.supabase.createClient)return;
+  SB=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"pkce",storageKey:"quorema_auth"}});
+  SB.auth.getSession().then(function(r){USER=r&&r.data&&r.data.session?r.data.session.user:null;paintUser();if(location.hash.indexOf("access_token")>=0||location.search.indexOf("code=")>=0)history.replaceState({},"",location.pathname)}).catch(function(){});
+  SB.auth.onAuthStateChange(function(event,session){
+    USER=session?session.user:null;paintUser();
+    if($("authModal").classList.contains("open")&&(event==="SIGNED_IN"||event==="SIGNED_OUT"))renderAuth();
+    if(event==="SIGNED_IN")toast("Bienvenue, "+displayName(USER)+".","success");
+    if(event==="PASSWORD_RECOVERY"){AUTH_MODE="newpass";openAuth("newpass")}
+  });
+}
+function humanError(err){
+  var m=String(err&&err.message||err||"").toLowerCase();
+  if(m.indexOf("invalid login")>=0)return"Email ou mot de passe incorrect.";
+  if(m.indexOf("email not confirmed")>=0)return"Adresse non confirmée. Ouvrez le lien reçu par email.";
+  if(m.indexOf("already")>=0)return"Un compte existe déjà avec cet email. Utilisez Connexion.";
+  if(m.indexOf("password")>=0&&m.indexOf("least")>=0)return"Le mot de passe doit contenir au moins 6 caractères.";
+  if(m.indexOf("invalid email")>=0||m.indexOf("validate email")>=0)return"Cette adresse email n'est pas valide.";
+  if(m.indexOf("rate limit")>=0||m.indexOf("too many")>=0)return"Trop de tentatives. Patientez quelques minutes.";
+  if(m.indexOf("otp")>=0||m.indexOf("token")>=0)return"Le lien a expiré. Demandez-en un nouveau.";
+  if(m.indexOf("fetch")>=0||m.indexOf("network")>=0)return"Connexion impossible. Vérifiez votre réseau.";
+  return err&&err.message?err.message:"Une erreur est survenue.";
+}
+function displayName(u){return(u&&u.user_metadata&&(u.user_metadata.full_name||u.user_metadata.name))||(u&&u.email)||"Compte QUOREMA"}
+function initials(u){return displayName(u).trim().charAt(0).toUpperCase()||"Q"}
+function authMsg(text,kind){var e=$("authMessage");if(!e)return;e.className="auth-message show "+(kind||"error");e.textContent=text}
+function authBusy(on,label){AUTH_BUSY=on;var b=$("authSubmit");if(b){b.disabled=on;if(label)b.textContent=label}}
+function paintUser(){document.querySelectorAll(".user-button").forEach(function(b){b.innerHTML=USER?'<span class="user-avatar">'+esc(initials(USER))+'</span><span>Mon compte</span>':'<span class="user-avatar">+</span><span>Compte</span>'})}
+function openAuth(mode){closeMenu();if(!SB)initSupabase();AUTH_MODE=mode||(USER?"account":"signin");renderAuth();openModal("authModal")}
+function renderAuth(){
+  var body=$("authBody");
+  if(!SB){txt("authTitle","Service indisponible");txt("authLead","Le module de compte n'a pas pu se charger.");body.innerHTML='<div class="local-notice">Vérifiez votre connexion internet puis rechargez la page.</div>';return}
+  if(USER&&AUTH_MODE!=="newpass"){
+    txt("authTitle","Votre compte");txt("authLead","Vos favoris et préférences suivent cet accès. PRO offert 90 jours.");
+    body.innerHTML='<div class="account-summary"><div class="account-row"><div class="account-avatar">'+esc(initials(USER))+'</div><div><b>'+esc(displayName(USER))+'</b><span>'+esc(USER.email||"Compte connecté")+'</span></div><span class="status confirmed" style="margin-left:auto">PRO · 90 j</span></div>'
+    +'<div class="account-row" style="flex-direction:column;align-items:flex-start;gap:5px"><b>QUOREMA PRO</b><span>Offert pendant 90 jours à partir de la création du compte. Licence à vie à 1,99 $ ensuite.</span></div>'
+    +'<button class="btn ghost auth-submit" type="button" id="authSignOut">Se déconnecter</button><div class="auth-message" id="authMessage"></div>'
+    +'<p class="auth-legal">Compte hébergé sur Supabase (Europe). Seuls votre email et votre nom sont enregistrés.</p></div>';
+    $("authSignOut").onclick=async function(){try{await SB.auth.signOut()}catch(e){}toast("Vous êtes déconnecté.");closeModal("authModal")};
+    return;
+  }
+  var signup=AUTH_MODE==="signup",reset=AUTH_MODE==="reset",newpass=AUTH_MODE==="newpass";
+  txt("authTitle",newpass?"Nouveau mot de passe":reset?"Mot de passe oublié":signup?"Créer un compte":"Se connecter");
+  txt("authLead",newpass?"Choisissez un nouveau mot de passe pour votre compte.":reset?"Indiquez votre adresse pour recevoir un lien de réinitialisation.":signup?"Compte gratuit, PRO offert 90 jours, sans carte bancaire.":"Retrouvez vos favoris, profils et accès PRO.");
+  var h="";
+  if(!newpass)h+='<div class="auth-tabs"><button class="auth-tab '+(!signup&&!reset?"active":"")+'" type="button" data-auth-tab="signin">Connexion</button><button class="auth-tab '+(signup?"active":"")+'" type="button" data-auth-tab="signup">Créer un compte</button></div>';
+  h+='<form id="authForm" novalidate>';
+  if(signup)h+='<div class="field"><label for="authName">Nom affiché</label><input id="authName" type="text" autocomplete="name" placeholder="Votre nom"></div>';
+  if(!newpass)h+='<div class="field"><label for="authEmail">Adresse email</label><input id="authEmail" type="email" autocomplete="email" required placeholder="vous@exemple.com"></div>';
+  if(!reset&&!newpass)h+='<button class="magic-button" type="button" id="authMagic">✉ '+(signup?"Créer mon compte par lien magique":"Connexion sans mot de passe (lien magique)")+'</button><div class="divider">ou avec un mot de passe</div>';
+  if(!reset)h+='<div class="field"><label for="authPass">'+(newpass?"Nouveau mot de passe":"Mot de passe")+'</label><input id="authPass" type="password" autocomplete="'+(signup||newpass?"new-password":"current-password")+'" placeholder="6 caractères minimum"></div>';
+  if(!signup&&!reset&&!newpass)h+='<div class="forgot-row"><button class="text-button" type="button" id="authForgot">Mot de passe oublié ?</button></div>';
+  h+='<button class="btn primary auth-submit" type="submit" id="authSubmit">'+(newpass?"Enregistrer":reset?"Envoyer le lien":signup?"Créer avec un mot de passe":"Se connecter")+'</button></form><div class="auth-message" id="authMessage"></div>';
+  if(reset)h+='<div class="forgot-row" style="margin-top:12px"><button class="text-button" type="button" id="authBack">Revenir à la connexion</button></div>';
+  h+='<p class="auth-legal">En créant un compte, vous acceptez que votre email soit conservé pour gérer votre accès. Aucun message commercial sans accord.</p>';
+  body.innerHTML=h;
+  body.querySelectorAll("[data-auth-tab]").forEach(function(b){b.onclick=function(){AUTH_MODE=b.dataset.authTab;renderAuth()}});
+  var mg=$("authMagic");if(mg)mg.onclick=magicLink;
+  var fg=$("authForgot");if(fg)fg.onclick=function(){AUTH_MODE="reset";renderAuth()};
+  var bk=$("authBack");if(bk)bk.onclick=function(){AUTH_MODE="signin";renderAuth()};
+  $("authForm").onsubmit=submitAuth;
+  setTimeout(function(){var el=$(signup?"authName":newpass?"authPass":"authEmail");if(el)el.focus({preventScroll:true})},150);
+}
+async function magicLink(){
+  if(AUTH_BUSY)return;
+  var email=val("authEmail").trim(),btn=$("authMagic");
+  if(!email||email.indexOf("@")<0){authMsg("Entrez d'abord votre adresse email.","error");$("authEmail").focus();return}
+  AUTH_BUSY=true;
+  if(btn){btn.disabled=true;btn.textContent="Envoi en cours…"}
+  try{
+    var r=await SB.auth.signInWithOtp({email:email,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:true}});
+    if(r.error)throw r.error;
+    authMsg("✓ Lien envoyé à "+email+". Ouvrez votre boîte mail et cliquez sur le lien pour vous connecter.","success");
+    if(btn){btn.disabled=false;btn.textContent="Renvoyer le lien magique"}
+  }catch(e){
+    authMsg(humanError(e),"error");
+    if(btn){btn.disabled=false;btn.textContent=AUTH_MODE==="signup"?"Créer mon compte par lien magique":"Connexion sans mot de passe (lien magique)"}
+  }
+  AUTH_BUSY=false;
+}
+async function submitAuth(ev){
+  ev.preventDefault();
+  if(AUTH_BUSY||!SB)return;
+  var email=val("authEmail").trim(),pass=val("authPass"),name=val("authName").trim();
+  try{
+    if(AUTH_MODE==="newpass"){
+      if(!pass||pass.length<6){authMsg("Le mot de passe doit contenir au moins 6 caractères.","error");return}
+      authBusy(true,"Enregistrement…");
+      var np=await SB.auth.updateUser({password:pass});
+      if(np.error)throw np.error;
+      authMsg("✓ Mot de passe mis à jour. Vous êtes connecté.","success");
+      authBusy(false,"Enregistrer");
+      setTimeout(function(){closeModal("authModal")},900);
+      return;
+    }
+    if(!email||email.indexOf("@")<0){authMsg("Entrez une adresse email valide.","error");return}
+    if(AUTH_MODE==="reset"){
+      authBusy(true,"Envoi…");
+      var rr=await SB.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+      if(rr.error)throw rr.error;
+      authMsg("✓ Lien envoyé. Ouvrez votre boîte mail.","success");
+      authBusy(false,"Envoyer le lien");
+      return;
+    }
+    if(!pass||pass.length<6){authMsg("Le mot de passe doit contenir au moins 6 caractères.","error");return}
+    if(AUTH_MODE==="signup"){
+      authBusy(true,"Création…");
+      var su=await SB.auth.signUp({email:email,password:pass,options:{data:{full_name:name||email.split("@")[0]},emailRedirectTo:location.origin+location.pathname}});
+      if(su.error)throw su.error;
+      if(su.data&&su.data.session){toast("Compte créé. Bienvenue sur QUOREMA.","success");closeModal("authModal")}
+      else authMsg("✓ Compte créé. Confirmez votre adresse via le lien reçu par email.","success");
+      authBusy(false,"Créer avec un mot de passe");
+      return;
+    }
+    authBusy(true,"Connexion…");
+    var si=await SB.auth.signInWithPassword({email:email,password:pass});
+    if(si.error)throw si.error;
+    toast("Connexion réussie.","success");
+    closeModal("authModal");
+    authBusy(false,"Se connecter");
+  }catch(e){
+    authMsg(humanError(e),"error");
+    authBusy(false,AUTH_MODE==="signup"?"Créer avec un mot de passe":AUTH_MODE==="reset"?"Envoyer le lien":AUTH_MODE==="newpass"?"Enregistrer":"Se connecter");
+  }
+}
+
+/* ================= EVENTS ================= */
+function bindEvents(){
+  document.addEventListener("click",function(e){
+    var target=e.target.closest("button,a,[data-brief],[data-save],[data-share]");
+    if(!target)return;
+
+    if(target.matches("[data-route]")){
+      e.preventDefault();
+      openApp(target.dataset.route);
+      return;
+    }
+
+    if(target.matches("[data-view]")){
+      e.preventDefault();
+      showView(target.dataset.view);
+      return;
+    }
+
+    if(target.matches("[data-scroll]")){
+      e.preventDefault();
+      scrollToSection(target.dataset.scroll);
+      return;
+    }
+
+    if(target.matches("[data-auth-mode]")){
+      e.preventDefault();
+      openAuth(target.dataset.authMode);
+      return;
+    }
+
+    if(target.matches("[data-status]")){
+      filter=target.dataset.status;
+      document.querySelectorAll("[data-status]").forEach(function(b){b.classList.toggle("active",b===target)});
+      renderFeed();
+      return;
+    }
+
+    if(target.matches("[data-theme]")){
+      theme=target.dataset.theme;
+      document.querySelectorAll("[data-theme]").forEach(function(b){b.classList.toggle("active",b===target)});
+      renderFeed();
+      return;
+    }
+
+    if(target.matches("[data-source]")){
+      srcFilter=target.dataset.source;
+      document.querySelectorAll("[data-source]").forEach(function(b){b.classList.toggle("active",b===target)});
+      renderFeed();
+      return;
+    }
+
+    if(target.matches("[data-chip]")){
+      chip=target.dataset.chip;
+      document.querySelectorAll("[data-chip]").forEach(function(b){b.classList.toggle("active",b===target)});
+      renderFeed();
+      return;
+    }
+
+    if(target.matches("[data-layout]")){
+      layout=target.dataset.layout;
+      document.querySelectorAll("[data-layout]").forEach(function(b){b.classList.toggle("active",b===target)});
+      renderFeed();
+      renderSaved();
+      return;
+    }
+
+    if(target.matches("[data-ai-mode]")){
+      AI_MODE=target.dataset.aiMode;
+      runPressBrief(AI_MODE,false);
+      return;
+    }
+
+    if(target.matches("[data-prompt]")){
+      askAI(target.dataset.prompt);
+      return;
+    }
+
+    if(target.matches("[data-brief]")){
+      e.preventDefault();
+      openBrief(target.dataset.brief);
+      return;
+    }
+
+    if(target.matches("[data-save]")){
+      e.preventDefault();
+      toggleSave(target.dataset.save,target);
+      return;
+    }
+
+    if(target.matches("[data-share]")){
+      e.preventDefault();
+      shareTopic(target.dataset.share);
+      return;
+    }
+
+    if(target.matches("[data-legal]")){
+      e.preventDefault();
+      openLegal(target.dataset.legal);
+      return;
+    }
+
+    var action=target.dataset.action;
+    if(!action)return;
+
+    e.preventDefault();
+    if(action==="home")closeApp();
+    else if(action==="open-menu")openMenu();
+    else if(action==="close-menu")closeMenu();
+    else if(action==="account")openAuth(USER?"account":"signin");
+    else if(action==="refresh")refreshAll(true);
+    else if(action==="filters")$("sidebar").classList.toggle("open");
+    else if(action==="top-brief")openTopBrief();
+    else if(action==="pro")goPro();
+    else if(action==="close-brief")closeModal("briefModal");
+    else if(action==="close-auth")closeModal("authModal");
+    else if(action==="close-legal")closeModal("legalModal");
+    else if(action==="regenerate")runPressBrief(AI_MODE,true);
+    else if(action==="ask")askAI();
+    else if(action==="print")window.print();
+    else if(action==="reset-filters")resetFilters();
+    else if(action==="admin")window.location.href="admin.html";
+  });
+
+  $("briefModal").addEventListener("click",function(e){if(e.target===this)closeModal("briefModal")});
+  $("authModal").addEventListener("click",function(e){if(e.target===this)closeModal("authModal")});
+  $("legalModal").addEventListener("click",function(e){if(e.target===this)closeModal("legalModal")});
+
+  $("feedSearch").addEventListener("input",renderFeed);
+  $("globalSearch").addEventListener("input",renderSearch);
+  $("searchSource").addEventListener("change",renderSearch);
+
+  document.addEventListener("keydown",function(e){
+    if(e.key!=="Escape")return;
+    if($("authModal").classList.contains("open"))closeModal("authModal");
+    else if($("briefModal").classList.contains("open"))closeModal("briefModal");
+    else if($("legalModal").classList.contains("open"))closeModal("legalModal");
+    else if($("menuOverlay").classList.contains("open"))closeMenu();
+  });
+
+  window.addEventListener("scroll",function(){
+    $("mainNav").classList.toggle("scrolled",scrollY>20);
+  },{passive:true});
+
+  window.addEventListener("popstate",function(){
+    var h=location.hash;
+    if(h.indexOf("#app")===0){
+      var v=h.split("/")[1]||"feed";
+      openApp(v,false);
+    }else{
+      closeApp(false).then(function(){
+        if(h&&h!=="#"){
+          var el=document.querySelector(h);
+          if(el)el.scrollIntoView({behavior:REDUCED?"auto":"smooth",block:"start"});
+        }
+      });
+    }
+  });
+
+  bindPointerMotion();
+}
+function bindPointerMotion(){
+  var orb=$("cursorOrb"),scene=$("heroScene"),frame=$("dashboardFrame");
+  if(!orb||REDUCED||matchMedia("(pointer:coarse)").matches)return;
+
+  window.addEventListener("pointermove",function(e){
+    orb.style.opacity=".95";
+    orb.style.left=e.clientX+"px";
+    orb.style.top=e.clientY+"px";
+  },{passive:true});
+
+  document.addEventListener("pointerleave",function(){orb.style.opacity="0"});
+
+  if(scene&&frame){
+    scene.addEventListener("pointermove",function(e){
+      var r=scene.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+      frame.style.transform="translate(-50%,-50%) rotateX("+(7-y*7)+"deg) rotateY("+(-10+x*10)+"deg)";
+      scene.querySelectorAll(".hyper-frame").forEach(function(el){
+        var d=Number(el.dataset.depth||15);
+        el.style.translate=(x*d)+"px "+(y*d)+"px";
+      });
+    });
+    scene.addEventListener("pointerleave",function(){
+      frame.style.transform="translate(-50%,-50%) rotateX(7deg) rotateY(-10deg)";
+      scene.querySelectorAll(".hyper-frame").forEach(function(el){el.style.translate="0 0"});
+    });
+  }
+}
+
+/* ================= GSAP MOTION ================= */
+function initMotion(){
+  if(!window.gsap||REDUCED)return;
+  gsap.registerPlugin(ScrollTrigger);
+
+  gsap.from(".hero-title",{y:60,opacity:0,duration:1.05,ease:"power4.out",delay:.08});
+  gsap.from(".hero-copy",{y:26,opacity:0,duration:.85,ease:"power3.out",delay:.28});
+  gsap.from(".hero-actions .btn",{y:18,opacity:0,duration:.58,stagger:.08,ease:"power3.out",delay:.42});
+  gsap.from(".hero-proof span",{y:12,opacity:0,duration:.48,stagger:.06,ease:"power3.out",delay:.56});
+  gsap.from(".hero-stat",{y:22,opacity:0,duration:.58,stagger:.06,ease:"power3.out",delay:.66});
+  gsap.from(".dashboard-frame",{y:42,opacity:0,scale:.96,duration:1,ease:"power3.out",delay:.5});
+  gsap.from(".hyper-frame",{y:28,opacity:0,scale:.96,duration:.8,stagger:.1,ease:"power3.out",delay:.7});
+
+  gsap.utils.toArray(".hyper-frame").forEach(function(el,i){
+    gsap.to(el,{y:i%2?13:-13,rotation:(i%2?"+=2":"-=2"),duration:3.4+i*.35,ease:"sine.inOut",repeat:-1,yoyo:true});
+  });
+
+  gsap.utils.toArray(".reveal").forEach(function(el){
+    gsap.from(el,{y:42,opacity:0,duration:.85,ease:"power3.out",scrollTrigger:{trigger:el,start:"top 84%"}});
+  });
+
+  gsap.utils.toArray(".intel-item").forEach(function(el,i){
+    gsap.from(el,{x:-20,opacity:0,duration:.55,ease:"power3.out",scrollTrigger:{trigger:el,start:"top 88%"},delay:i*.04});
+  });
+}
+
+/* ================= INIT ================= */
+function waitForLibraries(cb){
+  var tries=0;
+  (function check(){
+    tries++;
+    if(window.supabase)try{initSupabase()}catch(e){}
+    if(window.gsap||tries>30){cb();return}
+    setTimeout(check,100);
+  })();
+}
+
+function init(){
+  bindEvents();
+  paintUser();
+
+  var h=location.hash;
+  if(h.indexOf("#app")===0){
+    $("landing").classList.add("hidden");
+    $("app").classList.remove("hidden");
+    activateView(h.split("/")[1]||"feed");
+  }
+
+  waitForLibraries(function(){
+    initMotion();
+  });
+
+  refreshAll(false);
+  setInterval(function(){refreshAll(false)},5*60*1000);
+}
+
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);
+else init();
+</script>
+</body>
+</html>
